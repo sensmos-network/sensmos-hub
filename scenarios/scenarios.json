@@ -1607,6 +1607,154 @@
         "de": "Das Objekt erscheint im Panel; Alarme, Live-Schalter, Log, Backup, nächtliches Backup und das volle Home-Assistant-Fenster funktionieren auf einer echten Installation.",
         "pt": "O local aparece no painel; alertas, interruptores ao vivo, registo, cópia, cópia noturna e a janela completa do Home Assistant funcionam numa instalação real."
       }
+    },
+    {
+      "id": "kom-020-ota",
+      "component": "fw",
+      "min_version": "0.20-kom",
+      "hardware": {
+        "lora": true,
+        "kom": true
+      },
+      "points": 10,
+      "limit_testers": 5,
+      "ends_at": "2027-01-31T23:59:59Z",
+      "title": {
+        "en": "Communicator 0.20-kom: update from the app over Bluetooth, there and back",
+        "pl": "Komunikator 0.20-kom: aktualizacja z apki przez Bluetooth, tam i z powrotem",
+        "de": "Kommunikator 0.20-kom: Update aus der App per Bluetooth, hin und zurück",
+        "pt": "Comunicador 0.20-kom: atualização pela app via Bluetooth, ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Flash 0.20-kom once over USB (sensmos.com/flash/communicator/?test=1, Test builds). From now on the app updates it. Write down its ID from the app.",
+          "In the Sensmos app 1.7.0 or newer open the communicator, section Update. When a test version is offered, tap Update twice and keep the phone next to the communicator until it restarts.",
+          "Wait 2 minutes, reconnect: FW shows the new version and no 'still being checked' note. The ID is the same and a message to your group still goes through.",
+          "Write on sensmos.com/test that step 3 passed; we switch the offer back to the previous version. Update again (going back), then once more forward. Three successful updates in a row = ok.",
+          "Report the result on sensmos.com/test with scenario kom-020-ota: ok, or fail with the step, the message in the app and the FW version shown."
+        ],
+        "pl": [
+          "Wgraj raz 0.20-kom przez USB (sensmos.com/flash/communicator/?test=1, Wersje testowe). Od tej pory aktualizuje go apka. Zapisz jego ID z apki.",
+          "W apce Sensmos 1.7.0 lub nowszej otwórz komunikator, sekcja Aktualizacja. Gdy pojawi się wersja testowa, stuknij dwa razy Aktualizuj i trzymaj telefon przy komunikatorze, aż się zrestartuje.",
+          "Odczekaj 2 minuty i połącz się ponownie: FW pokazuje nową wersję, bez notki „jeszcze się sprawdza”. ID jest to samo, a wiadomość do grupy dalej przechodzi.",
+          "Napisz na sensmos.com/test, że krok 3 przeszedł; przestawimy ofertę na poprzednią wersję. Zaktualizuj jeszcze raz (powrót), potem znów na nową. Trzy udane aktualizacje z rzędu = ok.",
+          "Zgłoś wynik na sensmos.com/test ze scenariuszem kom-020-ota: ok albo fail z numerem kroku, komunikatem z apki i widoczną wersją FW."
+        ],
+        "de": [
+          "Flashe 0.20-kom einmal per USB (sensmos.com/flash/communicator/?test=1, Test builds). Ab jetzt aktualisiert ihn die App. Notier seine ID aus der App.",
+          "Öffne in der Sensmos-App 1.7.0 oder neuer den Kommunikator, Abschnitt Aktualisierung. Wenn eine Testversion angeboten wird, tippe zweimal auf Aktualisieren und halte das Handy neben den Kommunikator, bis er neu startet.",
+          "Warte 2 Minuten und verbinde dich neu: FW zeigt die neue Version ohne den Hinweis „wird noch geprüft“. Die ID ist gleich und eine Nachricht an deine Gruppe geht weiter durch.",
+          "Schreib auf sensmos.com/test, dass Schritt 3 bestanden ist; wir stellen das Angebot auf die vorherige Version zurück. Aktualisiere noch einmal (zurück), dann wieder vorwärts. Drei erfolgreiche Updates hintereinander = ok.",
+          "Melde das Ergebnis auf sensmos.com/test mit Szenario kom-020-ota: ok, oder fail mit Schritt, Meldung in der App und angezeigter FW-Version."
+        ],
+        "pt": [
+          "Grave o 0.20-kom uma vez por USB (sensmos.com/flash/communicator/?test=1, Test builds). A partir daí a app atualiza-o. Anote o ID dele na app.",
+          "Na app Sensmos 1.7.0 ou mais recente abra o comunicador, secção Atualização. Quando aparecer uma versão de teste, toque duas vezes em Atualizar e mantenha o telemóvel junto ao comunicador até ele reiniciar.",
+          "Espere 2 minutos e volte a ligar: o FW mostra a nova versão sem a nota «ainda está a ser verificada». O ID é o mesmo e uma mensagem para o seu grupo continua a passar.",
+          "Escreva em sensmos.com/test que o passo 3 passou; mudamos a oferta para a versão anterior. Atualize outra vez (volta) e depois de novo para a frente. Três atualizações seguidas com sucesso = ok.",
+          "Reporte o resultado em sensmos.com/test com o cenário kom-020-ota: ok, ou fail com o passo, a mensagem na app e a versão de FW mostrada."
+        ]
+      }
+    },
+    {
+      "id": "kom-020-telefon",
+      "component": "app",
+      "min_version": "1.7.0",
+      "hardware": {
+        "lora": true,
+        "kom": true,
+        "ha": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-01-31T23:59:59Z",
+      "title": {
+        "en": "Communicator on the phone: app, home-screen chat, Home Assistant and the Meshtastic/MeshCore bridge",
+        "pl": "Komunikator na telefonie: apka, czat na ekranie telefonu, Home Assistant i most Meshtastic/MeshCore",
+        "de": "Kommunikator auf dem Handy: App, Chat auf dem Home-Bildschirm, Home Assistant und Brücke Meshtastic/MeshCore",
+        "pt": "Comunicador no telemóvel: app, chat no ecrã inicial, Home Assistant e ponte Meshtastic/MeshCore"
+      },
+      "steps": {
+        "en": [
+          "You need: a communicator (0.19-kom or newer), the Sensmos app 1.7.0 or newer on Android, Home Assistant with the Sensmos integration 0.13.0, and a second phone or a friend's ID to write to.",
+          "App: close the app completely. Ask the other side to send you a message. Within a minute a 'New message' notification appears; tapping it opens that conversation. Repeat with a group message.",
+          "Home-screen chat: on a phone open sensmos.com/chat, add it to the home screen (iPhone: Share, Add to Home Screen, iOS 16.4 or newer), open it from the icon and turn on notifications. Close it and get a message: a notification appears.",
+          "Home Assistant: call the action notify for your communicator (or sensmos.messenger_send) with a short text. It shows on the communicator and in the app; the event sensmos_device_message_state reports delivered.",
+          "Optional, if you run Meshtastic or MeshCore: import the blueprint komunikator_most, send 'M' plus text from the communicator and check it on the Meshtastic or MeshCore channel, then answer from there.",
+          "Report the result on sensmos.com/test with scenario kom-020-telefon: ok, or fail with the step, the phone model and what you saw (and send the diagnostic package if the page offers it)."
+        ],
+        "pl": [
+          "Potrzebne: komunikator (0.19-kom lub nowszy), apka Sensmos 1.7.0 lub nowsza na Androidzie, Home Assistant z integracją Sensmos 0.13.0 i drugi telefon albo ID znajomego, do którego można pisać.",
+          "Apka: zamknij apkę całkiem. Poproś drugą stronę o wiadomość do Ciebie. W ciągu minuty pojawia się powiadomienie „Nowa wiadomość”; stuknięcie otwiera tę rozmowę. Powtórz z wiadomością w grupie.",
+          "Czat na ekranie telefonu: otwórz sensmos.com/chat, dodaj do ekranu początkowego (iPhone: Udostępnij, Do ekranu początkowego, iOS 16.4 lub nowszy), otwórz z ikony i włącz powiadomienia. Zamknij i odbierz wiadomość: pojawia się powiadomienie.",
+          "Home Assistant: wywołaj akcję notify dla swojego komunikatora (albo sensmos.messenger_send) z krótkim tekstem. Tekst jest na komunikatorze i w apce, a zdarzenie sensmos_device_message_state zgłasza delivered.",
+          "Opcjonalnie, jeśli masz Meshtastic albo MeshCore: zaimportuj blueprint komunikator_most, wyślij z komunikatora „M” i tekst, sprawdź go na kanale Meshtastic albo MeshCore i odpisz stamtąd.",
+          "Zgłoś wynik na sensmos.com/test ze scenariuszem kom-020-telefon: ok albo fail z numerem kroku, modelem telefonu i tym, co widzisz (i wyślij paczkę diagnostyczną, jeśli strona ją proponuje)."
+        ],
+        "de": [
+          "Du brauchst: einen Kommunikator (0.19-kom oder neuer), die Sensmos-App 1.7.0 oder neuer auf Android, Home Assistant mit der Sensmos-Integration 0.13.0 und ein zweites Handy oder die ID eines Freundes zum Schreiben.",
+          "App: schließ die App komplett. Lass dir von der anderen Seite eine Nachricht schicken. Innerhalb einer Minute erscheint „Neue Nachricht“; Antippen öffnet diese Unterhaltung. Wiederhole es mit einer Gruppennachricht.",
+          "Chat auf dem Home-Bildschirm: öffne sensmos.com/chat, füge es zum Home-Bildschirm hinzu (iPhone: Teilen, Zum Home-Bildschirm, iOS 16.4 oder neuer), öffne es über das Symbol und schalte Benachrichtigungen ein. Schließ es und erhalte eine Nachricht: eine Benachrichtigung erscheint.",
+          "Home Assistant: ruf die Aktion notify für deinen Kommunikator (oder sensmos.messenger_send) mit einem kurzen Text auf. Er erscheint auf dem Kommunikator und in der App; das Ereignis sensmos_device_message_state meldet delivered.",
+          "Optional, wenn du Meshtastic oder MeshCore nutzt: importiere den Blueprint komunikator_most, sende „M“ plus Text vom Kommunikator, prüf ihn im Meshtastic- oder MeshCore-Kanal und antworte von dort.",
+          "Melde das Ergebnis auf sensmos.com/test mit Szenario kom-020-telefon: ok, oder fail mit Schritt, Handymodell und Beobachtung (und schick das Diagnosepaket, wenn die Seite es anbietet)."
+        ],
+        "pt": [
+          "Precisa de: um comunicador (0.19-kom ou mais recente), a app Sensmos 1.7.0 ou mais recente no Android, Home Assistant com a integração Sensmos 0.13.0 e um segundo telemóvel ou o ID de um amigo para escrever.",
+          "App: feche a app por completo. Peça ao outro lado que lhe envie uma mensagem. Em menos de um minuto aparece «Nova mensagem»; tocar abre essa conversa. Repita com uma mensagem de grupo.",
+          "Chat no ecrã inicial: abra sensmos.com/chat, adicione ao ecrã inicial (iPhone: Partilhar, Adicionar ao ecrã principal, iOS 16.4 ou mais recente), abra pelo ícone e ative as notificações. Feche e receba uma mensagem: aparece uma notificação.",
+          "Home Assistant: chame a ação notify do seu comunicador (ou sensmos.messenger_send) com um texto curto. Aparece no comunicador e na app; o evento sensmos_device_message_state indica delivered.",
+          "Opcional, se usa Meshtastic ou MeshCore: importe o blueprint komunikator_most, envie «M» e texto a partir do comunicador, verifique-o no canal Meshtastic ou MeshCore e responda de lá.",
+          "Reporte o resultado em sensmos.com/test com o cenário kom-020-telefon: ok, ou fail com o passo, o modelo do telemóvel e o que viu (e envie o pacote de diagnóstico se a página o propuser)."
+        ]
+      }
+    },
+    {
+      "id": "kom-020-most",
+      "component": "app",
+      "min_version": "1.7.0",
+      "hardware": {
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-01-31T23:59:59Z",
+      "title": {
+        "en": "Sensmos app: Meshtastic and MeshCore bridge without Home Assistant",
+        "pl": "Apka Sensmos: most Meshtastic i MeshCore bez Home Assistanta",
+        "de": "Sensmos-App: Brücke zu Meshtastic und MeshCore ohne Home Assistant",
+        "pt": "App Sensmos: ponte Meshtastic e MeshCore sem Home Assistant"
+      },
+      "steps": {
+        "en": [
+          "You need the Sensmos app 1.7.0 or newer on Android, a Meshtastic radio or a MeshCore companion radio (BLE), and a Sensmos group (Communicator → Groups). Disconnect the Meshtastic/MeshCore app from the radio first.",
+          "Communicator → Bridges → Connect radio, pick your radio, enter the PIN if the phone asks. The card shows Connected and the radio channels.",
+          "Open a channel and write a short text: it shows up on another Meshtastic/MeshCore device on that channel. Answer from there: the answer appears in the app.",
+          "Choose your Sensmos group in Bridge to a Sensmos group. A channel message arrives in the group as 'M name: text' (or 'C name: text'). In the group write 'm hello from Sensmos' (or 'c …'): it goes out on the channel.",
+          "Report the result on sensmos.com/test with scenario kom-020-most: ok, or fail with the step, the radio model and firmware version, and what you saw."
+        ],
+        "pl": [
+          "Potrzebne: apka Sensmos 1.7.0 lub nowsza na Androidzie, radio Meshtastic albo radio MeshCore companion (BLE) i grupa Sensmos (Komunikator → Grupy). Najpierw odłącz od radia apkę Meshtastic/MeshCore.",
+          "Komunikator → Mosty → Podłącz radio, wybierz swoje radio, wpisz PIN, jeśli telefon zapyta. Karta pokazuje Podłączone i kanały radia.",
+          "Otwórz kanał i napisz krótki tekst: pojawia się na innym urządzeniu Meshtastic/MeshCore na tym kanale. Odpisz stamtąd: odpowiedź jest w apce.",
+          "W „Most do grupy Sensmos” wybierz swoją grupę. Wiadomość z kanału przychodzi do grupy jako „M nazwa: tekst” (albo „C nazwa: tekst”). W grupie napisz „m cześć z Sensmosa” (albo „c …”): wychodzi na kanał.",
+          "Zgłoś wynik na sensmos.com/test ze scenariuszem kom-020-most: ok albo fail z numerem kroku, modelem i wersją firmware radia oraz tym, co widzisz."
+        ],
+        "de": [
+          "Du brauchst die Sensmos-App 1.7.0 oder neuer auf Android, ein Meshtastic-Funkgerät oder einen MeshCore-Companion (BLE) und eine Sensmos-Gruppe (Kommunikator → Gruppen). Trenne vorher die Meshtastic-/MeshCore-App vom Funkgerät.",
+          "Kommunikator → Brücken → Funkgerät verbinden, wähle dein Funkgerät, gib die PIN ein, wenn das Handy fragt. Die Karte zeigt Verbunden und die Kanäle des Funkgeräts.",
+          "Öffne einen Kanal und schreib einen kurzen Text: Er erscheint auf einem anderen Meshtastic-/MeshCore-Gerät in diesem Kanal. Antworte von dort: Die Antwort erscheint in der App.",
+          "Wähle unter Brücke zu einer Sensmos-Gruppe deine Gruppe. Eine Kanalnachricht kommt in der Gruppe als „M Name: Text“ (oder „C Name: Text“) an. Schreib in der Gruppe „m hallo von Sensmos“ (oder „c …“): Es geht in den Kanal.",
+          "Melde das Ergebnis auf sensmos.com/test mit Szenario kom-020-most: ok, oder fail mit Schritt, Modell und Firmware-Version des Funkgeräts und Beobachtung."
+        ],
+        "pt": [
+          "Precisa do app Sensmos 1.7.0 ou mais recente no Android, um rádio Meshtastic ou um rádio MeshCore companion (BLE) e um grupo Sensmos (Comunicador → Grupos). Antes, desligue o app Meshtastic/MeshCore do rádio.",
+          "Comunicador → Pontes → Ligar rádio, escolha o seu rádio, digite o PIN se o celular pedir. O cartão mostra Ligado e os canais do rádio.",
+          "Abra um canal e escreva um texto curto: ele aparece em outro dispositivo Meshtastic/MeshCore nesse canal. Responda de lá: a resposta aparece no app.",
+          "Em Ponte para um grupo Sensmos escolha o seu grupo. Uma mensagem do canal chega ao grupo como “M nome: texto” (ou “C nome: texto”). No grupo escreva “m olá do Sensmos” (ou “c …”): sai no canal.",
+          "Reporte o resultado em sensmos.com/test com o cenário kom-020-most: ok, ou fail com o passo, o modelo e a versão de firmware do rádio e o que viu."
+        ]
+      }
     }
   ]
 }
