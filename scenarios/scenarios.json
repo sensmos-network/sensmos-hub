@@ -796,6 +796,182 @@
       }
     },
     {
+      "id": "fw-116-ota",
+      "component": "fw",
+      "min_version": "1.16",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.16 (commands over native USB on C3/S3, beta): OTA there and back",
+        "pl": "Firmware 1.16 (komendy przez natywne USB na C3/S3, beta): OTA tam i z powrotem",
+        "de": "Firmware 1.16 (Befehle über natives USB auf C3/S3, Beta): OTA hin und zurück",
+        "pt": "Firmware 1.16 (comandos via USB nativo no C3/S3, beta): OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.16. The node updates and reports 1.16; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.16 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online, który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.16. Nod aktualizuje się i zgłasza 1.16; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.16.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online, der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.16 ein. Der Node aktualisiert und meldet 1.16; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.16.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.16. O node atualiza e reporta 1.16; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.16 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.16, then the previous version, then 1.16 again, each time staying online.",
+        "pl": "Nod zgłasza 1.16, potem poprzednią wersję, potem znów 1.16, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.16, dann die vorherige Version, dann wieder 1.16 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.16, depois a versão anterior, depois 1.16 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.16",
+        "device_online": true,
+        "ota_version": "1.16",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-116-lora-ota",
+      "component": "fw",
+      "min_version": "1.16-lora2",
+      "hardware": {
+        "esp32": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.16 on a LoRa node: OTA there and back",
+        "pl": "Firmware 1.16 na nodzie z LoRa: OTA tam i z powrotem",
+        "de": "Firmware 1.16 auf einem LoRa-Node: OTA hin und zurück",
+        "pt": "Firmware 1.16 em um node LoRa: OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node with an SX1262 LoRa radio (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; SX1276 boards do not take this image) that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.16-lora2. The node updates and reports 1.16-lora2; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.16-lora2 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online z radiem LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; płytki z SX1276 tego obrazu nie biorą), który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.16-lora2. Nod aktualizuje się i zgłasza 1.16-lora2; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.16-lora2.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online mit SX1262-LoRa-Funk (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; Boards mit SX1276 nehmen dieses Image nicht), der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.16-lora2 ein. Der Node aktualisiert und meldet 1.16-lora2; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.16-lora2.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online com rádio LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; placas com SX1276 não recebem esta imagem) que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.16-lora2. O node atualiza e reporta 1.16-lora2; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.16-lora2 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.16-lora2, then the previous version, then 1.16-lora2 again, each time staying online.",
+        "pl": "Nod zgłasza 1.16-lora2, potem poprzednią wersję, potem znów 1.16-lora2, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.16-lora2, dann die vorherige Version, dann wieder 1.16-lora2 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.16-lora2, depois a versão anterior, depois 1.16-lora2 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.16-lora",
+        "device_online": true,
+        "lora": true,
+        "ota_version": "1.16-lora2",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-116-c3-usb",
+      "component": "fw",
+      "min_version": "1.16",
+      "hardware": {
+        "esp32c3": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.16 beta: add an ESP32-C3 SuperMini from a computer over USB",
+        "pl": "Firmware 1.16 beta: dodanie ESP32-C3 SuperMini z komputera przez USB",
+        "de": "Firmware 1.16 Beta: ESP32-C3 SuperMini vom Computer per USB hinzufügen",
+        "pt": "Firmware 1.16 beta: adicionar um ESP32-C3 SuperMini pelo computador via USB"
+      },
+      "steps": {
+        "en": [
+          "You need an ESP32-C3 board with only native USB (no USB-UART chip, e.g. ESP32-C3 SuperMini), a USB data cable and a computer with Chrome or Edge on the same network (the same router) as the node.",
+          "Flash Beta 1.16 for ESP32-C3 from https://sensmos.com/flash/?test=1 (the Beta 1.16 section; it erases the board). A C3 already on 1.15 can first take 1.16 via the fw-116-ota scenario (OTA, nothing is erased).",
+          "Connect the board to the computer and open https://sensmos.com/my/add/. Enter your wallet address, the 2.4 GHz WiFi name and password, set the location and click Connect node and add. Pick the board's port when the browser asks (on Windows it is a \"USB Serial Device\", on Linux /dev/ttyACM0).",
+          "Wait until every step shows a tick (up to 3 minutes). Before 1.16 this board stopped at \"The node did not answer\": that is exactly what this test checks.",
+          "Open My Sensmos from the last screen and check that the node is online. A new node shows a 7-day quarantine.",
+          "Report the result: Works if all steps passed, Not working with the step that failed, the exact message on the page and your board model."
+        ],
+        "pl": [
+          "Potrzebujesz płytki ESP32-C3 z samym natywnym USB (bez układu USB-UART, np. ESP32-C3 SuperMini), kabla USB do danych i komputera z Chrome albo Edge w tej samej sieci (ten sam router) co nod.",
+          "Wgraj Betę 1.16 dla ESP32-C3 z https://sensmos.com/flash/?test=1 (sekcja Beta 1.16; kasuje płytkę). C3 już na 1.15 może najpierw dostać 1.16 przez scenariusz fw-116-ota (OTA, nic nie jest kasowane).",
+          "Podłącz płytkę do komputera i otwórz https://sensmos.com/my/add/. Wpisz adres portfela, nazwę i hasło WiFi 2,4 GHz, ustaw lokalizację i kliknij Połącz noda i dodaj. Gdy przeglądarka zapyta, wybierz port płytki (w Windows „Urządzenie szeregowe USB”, w Linuksie /dev/ttyACM0).",
+          "Poczekaj, aż każdy krok dostanie ptaszka (do 3 minut). Przed 1.16 ta płytka stawała na „The node did not answer”: właśnie to sprawdza ten test.",
+          "Z ostatniego ekranu otwórz Mój Sensmos i sprawdź, że nod jest online. Nowy nod pokazuje kwarantannę 7 dni.",
+          "Zgłoś wynik: Działa, jeśli wszystkie kroki przeszły, Nie działa z krokiem, który padł, dokładnym komunikatem ze strony i modelem płytki."
+        ],
+        "de": [
+          "Du brauchst ein ESP32-C3-Board nur mit nativem USB (ohne USB-UART-Chip, z. B. ESP32-C3 SuperMini), ein USB-Datenkabel und einen Computer mit Chrome oder Edge im selben Netz (am selben Router) wie der Node.",
+          "Flashe Beta 1.16 für ESP32-C3 von https://sensmos.com/flash/?test=1 (Abschnitt Beta 1.16; löscht das Board). Ein C3, der schon auf 1.15 läuft, kann 1.16 zuerst über das Szenario fw-116-ota bekommen (OTA, nichts wird gelöscht).",
+          "Schließe das Board an den Computer an und öffne https://sensmos.com/my/add/. Gib deine Wallet-Adresse, Name und Passwort des 2,4-GHz-WLANs ein, lege den Standort fest und klicke Node verbinden und hinzufügen. Wähle den Port des Boards, wenn der Browser fragt (unter Windows „Serielles USB-Gerät“, unter Linux /dev/ttyACM0).",
+          "Warte, bis jeder Schritt einen Haken hat (bis zu 3 Minuten). Vor 1.16 blieb dieses Board bei „The node did not answer“ stehen: genau das prüft dieser Test.",
+          "Öffne Mein Sensmos vom letzten Bildschirm und prüfe, dass der Node online ist. Ein neuer Node zeigt 7 Tage Quarantäne.",
+          "Melde das Ergebnis: Funktioniert, wenn alle Schritte durchliefen, Funktioniert nicht mit dem fehlgeschlagenen Schritt, der genauen Meldung der Seite und deinem Board-Modell."
+        ],
+        "pt": [
+          "Você precisa de uma placa ESP32-C3 só com USB nativo (sem chip USB-UART, p. ex. ESP32-C3 SuperMini), um cabo USB de dados e um computador com Chrome ou Edge na mesma rede (o mesmo roteador) que o node.",
+          "Grave a Beta 1.16 para ESP32-C3 em https://sensmos.com/flash/?test=1 (seção Beta 1.16; apaga a placa). Um C3 que já está na 1.15 pode primeiro receber a 1.16 pelo cenário fw-116-ota (OTA, nada é apagado).",
+          "Ligue a placa ao computador e abra https://sensmos.com/my/add/. Digite o endereço da carteira, o nome e a senha do WiFi 2,4 GHz, defina a localização e clique em Ligar node e adicionar. Escolha a porta da placa quando o navegador pedir (no Windows \"Dispositivo serial USB\", no Linux /dev/ttyACM0).",
+          "Espere até cada passo ter um visto (até 3 minutos). Antes da 1.16 esta placa parava em \"The node did not answer\": é exatamente isso que este teste verifica.",
+          "Abra Meu Sensmos na última tela e confira que o node está online. Um node novo mostra quarentena de 7 dias.",
+          "Informe o resultado: Funciona se todos os passos passaram, Não funciona com o passo que falhou, a mensagem exata da página e o modelo da placa."
+        ]
+      },
+      "expected": {
+        "en": "All steps pass on an ESP32-C3 with only native USB, and the node is online in My Sensmos (a new one with a 7-day quarantine).",
+        "pl": "Wszystkie kroki przechodzą na ESP32-C3 z samym natywnym USB, a nod jest online w Mój Sensmos (nowy z kwarantanną 7 dni).",
+        "de": "Alle Schritte laufen auf einem ESP32-C3 nur mit nativem USB durch, und der Node ist in Mein Sensmos online (ein neuer mit 7 Tagen Quarantäne).",
+        "pt": "Todos os passos passam num ESP32-C3 só com USB nativo, e o node está online em Meu Sensmos (um novo com quarentena de 7 dias)."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.16",
+        "device_online": true
+      }
+    },
+    {
       "id": "hub-020-confirm",
       "component": "hub",
       "min_version": "hub-0.2.0-beta1",
