@@ -13,6 +13,9 @@ test('scenariusze: id, komponent, tytuł, kroki i punkty jak w scenario_sync BE'
         assert.ok(['app', 'hub', 'fw', 'ha'].includes(s.component), `${s.id}: component ${s.component}`);
         assert.ok(s.title && s.title.en, `${s.id}: title.en`);
         assert.ok(s.steps && Array.isArray(s.steps.en), `${s.id}: steps.en`);
+        for (const l of ['en', 'pl', 'de', 'pt']) {
+            assert.ok(s.expected && typeof s.expected[l] === 'string' && s.expected[l].trim(), `${s.id}: expected.${l} (strona testera pokazuje oczekiwany wynik)`);
+        }
         if (s.points != null) assert.ok([1, 3, 10].includes(+s.points), `${s.id}: points ${s.points} (dozwolone 1, 3, 10)`);
     }
 });

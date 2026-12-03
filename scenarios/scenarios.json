@@ -1830,6 +1830,12 @@
           "Escreva em sensmos.com/test que o passo 3 passou; mudamos a oferta para a versão anterior. Atualize outra vez (volta) e depois de novo para a frente. Três atualizações seguidas com sucesso = ok.",
           "Reporte o resultado em sensmos.com/test com o cenário kom-020-ota: ok, ou fail com o passo, a mensagem na app e a versão de FW mostrada."
         ]
+      },
+      "expected": {
+        "en": "Three updates over Bluetooth in a row succeed (new version, back, new again). After each the communicator shows the offered version without the 'still being checked' note, keeps the same ID and still delivers group messages.",
+        "pl": "Trzy aktualizacje przez Bluetooth z rzędu udają się (nowa wersja, powrót, znów nowa). Po każdej komunikator pokazuje oferowaną wersję bez notki „jeszcze się sprawdza”, ma to samo ID i dalej dostarcza wiadomości grupy.",
+        "de": "Drei Updates per Bluetooth hintereinander gelingen (neue Version, zurück, wieder neu). Nach jedem Update zeigt der Kommunikator die angebotene Version ohne den Hinweis „wird noch geprüft“, behält dieselbe ID und stellt Gruppennachrichten weiter zu.",
+        "pt": "Três atualizações via Bluetooth seguidas dão certo (nova versão, volta, nova de novo). Depois de cada uma o comunicador mostra a versão oferecida sem a nota „ainda em verificação”, mantém o mesmo ID e continua entregando as mensagens do grupo."
       }
     },
     {
@@ -1883,6 +1889,12 @@
           "Opcional, se usa Meshtastic ou MeshCore: importe o blueprint komunikator_most, envie «M» e texto a partir do comunicador, verifique-o no canal Meshtastic ou MeshCore e responda de lá.",
           "Reporte o resultado em sensmos.com/test com o cenário kom-020-telefon: ok, ou fail com o passo, o modelo do telemóvel e o que viu (e envie o pacote de diagnóstico se a página o propuser)."
         ]
+      },
+      "expected": {
+        "en": "With the app closed a notification arrives within a minute and opens the conversation; the home-screen chat also notifies; a text sent from Home Assistant shows on the communicator and in the app and is reported as delivered.",
+        "pl": "Przy zamkniętej apce powiadomienie przychodzi w ciągu minuty i otwiera rozmowę; czat z ekranu telefonu też powiadamia; tekst wysłany z Home Assistanta jest na komunikatorze i w apce i jest zgłoszony jako delivered.",
+        "de": "Bei geschlossener App kommt innerhalb einer Minute eine Benachrichtigung, die die Unterhaltung öffnet; der Chat auf dem Home-Bildschirm benachrichtigt ebenfalls; ein Text aus Home Assistant erscheint auf dem Kommunikator und in der App und wird als delivered gemeldet.",
+        "pt": "Com a app fechada chega uma notificação em até um minuto e abre a conversa; o chat no ecrã inicial também notifica; um texto enviado do Home Assistant aparece no comunicador e na app e é reportado como delivered."
       }
     },
     {
@@ -1930,6 +1942,12 @@
           "Em Ponte para um grupo Sensmos escolha o seu grupo. Uma mensagem do canal chega ao grupo como “M nome: texto” (ou “C nome: texto”). No grupo escreva “m olá do Sensmos” (ou “c …”): sai no canal.",
           "Reporte o resultado em sensmos.com/test com o cenário kom-020-most: ok, ou fail com o passo, o modelo e a versão de firmware do rádio e o que viu."
         ]
+      },
+      "expected": {
+        "en": "The app connects to the radio and shows its channels; texts go both ways on the channel; a channel message arrives in the Sensmos group as 'M name: text' (or 'C …') and 'm …' / 'c …' from the group goes out on the channel.",
+        "pl": "Apka łączy się z radiem i pokazuje jego kanały; teksty idą w obie strony na kanale; wiadomość z kanału trafia do grupy Sensmos jako „M nazwa: tekst” (albo „C …”), a „m …” / „c …” z grupy wychodzi na kanał.",
+        "de": "Die App verbindet sich mit dem Funkgerät und zeigt seine Kanäle; Texte gehen in beide Richtungen im Kanal; eine Kanalnachricht kommt in der Sensmos-Gruppe als „M Name: Text“ (oder „C …“) an und „m …“ / „c …“ aus der Gruppe geht in den Kanal.",
+        "pt": "A app liga-se ao rádio e mostra os seus canais; os textos vão nos dois sentidos no canal; uma mensagem do canal chega ao grupo Sensmos como „M nome: texto” (ou „C …”) e „m …” / „c …” do grupo sai no canal."
       }
     }
   ]
