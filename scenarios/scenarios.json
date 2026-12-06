@@ -972,6 +972,181 @@
       }
     },
     {
+      "id": "fw-117-ota",
+      "component": "fw",
+      "min_version": "1.17",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.17 (safer OTA updates, beta): OTA there and back",
+        "pl": "Firmware 1.17 (bezpieczniejsze aktualizacje OTA, beta): OTA tam i z powrotem",
+        "de": "Firmware 1.17 (sicherere OTA-Updates, Beta): OTA hin und zurück",
+        "pt": "Firmware 1.17 (atualizações OTA mais seguras, beta): OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.17. The node updates and reports 1.17; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.17 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online, który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.17. Nod aktualizuje się i zgłasza 1.17; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.17.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online, der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.17 ein. Der Node aktualisiert und meldet 1.17; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.17.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.17. O node atualiza e reporta 1.17; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.17 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.17, then the previous version, then 1.17 again, each time staying online.",
+        "pl": "Nod zgłasza 1.17, potem poprzednią wersję, potem znów 1.17, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.17, dann die vorherige Version, dann wieder 1.17 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.17, depois a versão anterior, depois 1.17 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.17",
+        "device_online": true,
+        "ota_version": "1.17",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-117-lora-ota",
+      "component": "fw",
+      "min_version": "1.17-lora2",
+      "hardware": {
+        "esp32": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.17 on a LoRa node: OTA there and back",
+        "pl": "Firmware 1.17 na nodzie z LoRa: OTA tam i z powrotem",
+        "de": "Firmware 1.17 auf einem LoRa-Node: OTA hin und zurück",
+        "pt": "Firmware 1.17 em um node LoRa: OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node with an SX1262 LoRa radio (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; SX1276 boards do not take this image) that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.17-lora2. The node updates and reports 1.17-lora2; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.17-lora2 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online z radiem LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; płytki z SX1276 tego obrazu nie biorą), który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.17-lora2. Nod aktualizuje się i zgłasza 1.17-lora2; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.17-lora2.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online mit SX1262-LoRa-Funk (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; Boards mit SX1276 nehmen dieses Image nicht), der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.17-lora2 ein. Der Node aktualisiert und meldet 1.17-lora2; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.17-lora2.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online com rádio LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; placas com SX1276 não recebem esta imagem) que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.17-lora2. O node atualiza e reporta 1.17-lora2; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.17-lora2 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.17-lora2, then the previous version, then 1.17-lora2 again, each time staying online.",
+        "pl": "Nod zgłasza 1.17-lora2, potem poprzednią wersję, potem znów 1.17-lora2, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.17-lora2, dann die vorherige Version, dann wieder 1.17-lora2 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.17-lora2, depois a versão anterior, depois 1.17-lora2 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.17-lora",
+        "device_online": true,
+        "lora": true,
+        "ota_version": "1.17-lora2",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-117-fault",
+      "component": "fw",
+      "min_version": "1.17",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 3,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.17: OTA under simulated faults (test builds fi1 to fi4)",
+        "pl": "Firmware 1.17: OTA przy symulowanych awariach (wersje testowe fi1 do fi4)",
+        "de": "Firmware 1.17: OTA bei simulierten Fehlern (Testversionen fi1 bis fi4)",
+        "pt": "Firmware 1.17: OTA com falhas simuladas (versões de teste fi1 a fi4)"
+      },
+      "steps": {
+        "en": [
+          "Only for a node you can reach over USB if something goes wrong. Pick one online ESP32 node on 1.17 (ESP32, C3, S3, S3 N16R8 or S3 LoRa), start this scenario and write its ID on sensmos.com/test. Keep it powered and online for about 2 hours.",
+          "We send it four test builds by OTA, one at a time (1.17-fi1 to 1.17-fi4; on LoRa nodes 1.17-lora2-fi1 to -fi4). Each one simulates a single fault in the update path. After each test we send 1.17 again. You do nothing.",
+          "fi1 (the node cannot save its update flag): from 1.17-fi1 we send 1.17. The update must still go through: the node reports 1.17 and its connection carries the note no_rollback_net.",
+          "fi2 (the new build never confirms and going back fails): after 5 minutes the node logs \"rollback FAILED\", stays on 1.17-fi2 without restarting in a loop, and still takes 1.17 when we send it.",
+          "fi3 (the new build never confirms): after 5 minutes the node goes back to 1.17 by itself.",
+          "fi4 (the new build restarts before confirming): after its third start, about 1 minute, the node goes back to 1.17 by itself.",
+          "Report on sensmos.com/test with scenario fw-117-fault: ok if all four behaved as described, or fail with the build (fiN) and what the node did instead (version shown, restarts, offline time)."
+        ],
+        "pl": [
+          "Tylko dla noda, do którego dojdziesz przez USB, gdyby coś poszło źle. Wybierz jeden nod ESP32 online na 1.17 (ESP32, C3, S3, S3 N16R8 albo S3 LoRa), rozpocznij ten scenariusz i wpisz jego ID na sensmos.com/test. Trzymaj go zasilonego i online przez ok. 2 godziny.",
+          "Wyślemy mu przez OTA cztery wersje testowe, po jednej (1.17-fi1 do 1.17-fi4; na nodach z LoRa 1.17-lora2-fi1 do -fi4). Każda symuluje jedną awarię na ścieżce aktualizacji. Po każdym teście wysyłamy z powrotem 1.17. Nic nie robisz.",
+          "fi1 (nod nie może zapisać znacznika aktualizacji): z 1.17-fi1 wysyłamy 1.17. Aktualizacja i tak musi przejść: nod zgłasza 1.17, a jego połączenie niesie notkę no_rollback_net.",
+          "fi2 (nowa wersja nigdy się nie potwierdza, a powrót się nie udaje): po 5 minutach nod zapisuje w logu „rollback FAILED”, zostaje na 1.17-fi2 bez pętli restartów i dalej przyjmuje 1.17, gdy ją wyślemy.",
+          "fi3 (nowa wersja nigdy się nie potwierdza): po 5 minutach nod sam wraca na 1.17.",
+          "fi4 (nowa wersja restartuje się przed potwierdzeniem): po trzecim starcie, ok. 1 minuty, nod sam wraca na 1.17.",
+          "Zgłoś wynik na sensmos.com/test ze scenariuszem fw-117-fault: ok, jeśli wszystkie cztery zachowały się jak opisano, albo fail z wersją (fiN) i tym, co nod zrobił zamiast tego (widoczna wersja, restarty, czas offline)."
+        ],
+        "de": [
+          "Nur für einen Node, an den du per USB herankommst, falls etwas schiefgeht. Wähle einen ESP32-Node online mit 1.17 (ESP32, C3, S3, S3 N16R8 oder S3 LoRa), starte dieses Szenario und schreib seine ID auf sensmos.com/test. Halte ihn etwa 2 Stunden mit Strom versorgt und online.",
+          "Wir schicken ihm per OTA vier Testversionen, eine nach der anderen (1.17-fi1 bis 1.17-fi4; auf LoRa-Nodes 1.17-lora2-fi1 bis -fi4). Jede simuliert einen einzelnen Fehler im Update-Pfad. Nach jedem Test schicken wir wieder 1.17. Du tust nichts.",
+          "fi1 (der Node kann seine Update-Markierung nicht speichern): von 1.17-fi1 schicken wir 1.17. Das Update muss trotzdem durchgehen: der Node meldet 1.17 und seine Verbindung trägt den Hinweis no_rollback_net.",
+          "fi2 (die neue Version bestätigt nie und das Zurückgehen scheitert): nach 5 Minuten protokolliert der Node „rollback FAILED“, bleibt ohne Neustartschleife auf 1.17-fi2 und nimmt 1.17 weiterhin an, wenn wir sie schicken.",
+          "fi3 (die neue Version bestätigt nie): nach 5 Minuten kehrt der Node von selbst zu 1.17 zurück.",
+          "fi4 (die neue Version startet vor der Bestätigung neu): nach dem dritten Start, etwa 1 Minute, kehrt der Node von selbst zu 1.17 zurück.",
+          "Melde das Ergebnis auf sensmos.com/test mit Szenario fw-117-fault: ok, wenn sich alle vier wie beschrieben verhalten haben, oder fail mit der Version (fiN) und dem, was der Node stattdessen getan hat (angezeigte Version, Neustarts, Offline-Zeit)."
+        ],
+        "pt": [
+          "Só para um node que você consiga alcançar por USB se algo der errado. Escolha um node ESP32 online em 1.17 (ESP32, C3, S3, S3 N16R8 ou S3 LoRa), inicie este cenário e escreva o ID dele em sensmos.com/test. Mantenha-o ligado e online por cerca de 2 horas.",
+          "Enviamos a ele por OTA quatro versões de teste, uma de cada vez (1.17-fi1 a 1.17-fi4; em nodes LoRa 1.17-lora2-fi1 a -fi4). Cada uma simula uma única falha no caminho de atualização. Depois de cada teste enviamos 1.17 de novo. Você não faz nada.",
+          "fi1 (o node não consegue gravar a marca de atualização): a partir de 1.17-fi1 enviamos 1.17. A atualização ainda precisa passar: o node reporta 1.17 e a conexão dele traz a nota no_rollback_net.",
+          "fi2 (a nova versão nunca confirma e a volta falha): após 5 minutos o node registra \"rollback FAILED\", fica em 1.17-fi2 sem reiniciar em loop e continua aceitando 1.17 quando a enviamos.",
+          "fi3 (a nova versão nunca confirma): após 5 minutos o node volta sozinho para 1.17.",
+          "fi4 (a nova versão reinicia antes de confirmar): após o terceiro arranque, cerca de 1 minuto, o node volta sozinho para 1.17.",
+          "Reporte em sensmos.com/test com o cenário fw-117-fault: ok se as quatro se comportaram como descrito, ou fail com a versão (fiN) e o que o node fez em vez disso (versão mostrada, reinícios, tempo offline)."
+        ]
+      },
+      "expected": {
+        "en": "fi1: the update to 1.17 goes through with the note no_rollback_net. fi2: the node stays on 1.17-fi2 without a restart loop and still takes 1.17. fi3 and fi4: the node returns to 1.17 by itself. The node never needs USB.",
+        "pl": "fi1: aktualizacja na 1.17 przechodzi z notką no_rollback_net. fi2: nod zostaje na 1.17-fi2 bez pętli restartów i dalej przyjmuje 1.17. fi3 i fi4: nod sam wraca na 1.17. Nod ani razu nie wymaga USB.",
+        "de": "fi1: das Update auf 1.17 geht mit dem Hinweis no_rollback_net durch. fi2: der Node bleibt ohne Neustartschleife auf 1.17-fi2 und nimmt 1.17 weiterhin an. fi3 und fi4: der Node kehrt von selbst zu 1.17 zurück. Der Node braucht nie USB.",
+        "pt": "fi1: a atualização para 1.17 passa com a nota no_rollback_net. fi2: o node fica em 1.17-fi2 sem loop de reinícios e continua aceitando 1.17. fi3 e fi4: o node volta sozinho para 1.17. O node nunca precisa de USB."
+      }
+    },
+    {
       "id": "hub-020-confirm",
       "component": "hub",
       "min_version": "hub-0.2.0-beta1",
