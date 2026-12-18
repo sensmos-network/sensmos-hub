@@ -1087,6 +1087,7 @@
     },
     {
       "id": "fw-117-fault",
+      "active": false,
       "component": "fw",
       "min_version": "1.17",
       "hardware": {
