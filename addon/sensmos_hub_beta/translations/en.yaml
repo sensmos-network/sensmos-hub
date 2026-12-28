@@ -10,6 +10,24 @@ configuration:
   vpn_external_port:
     name: External UDP port
     description: Forward this port to the local port. Set it to zero to offer only the relay in the panel.
+  guard_enabled:
+    name: Home network guard
+    description: Keep a passive inventory and report new devices.
+  guard_dns_enabled:
+    name: DNS filter
+    description: Enable the guard and fill in all DNS fields first.
+  guard_dns_bind:
+    name: Hub address for DNS
+    description: The private IPv4 address of the Hub. UDP and TCP port 53 must be free.
+  guard_dns_clients:
+    name: DNS clients
+    description: Reserved IPv4 addresses of your own home devices, separated by commas.
+  guard_dns_upstream:
+    name: Upstream DNS
+    description: IPv4 address of a recursive resolver that accepts DNS over TCP.
+  guard_dns_block:
+    name: Blocked domains
+    description: Comma-separated domains. Subdomains are blocked too.
   owner:
     name: Wallet address (optional)
     description: >-

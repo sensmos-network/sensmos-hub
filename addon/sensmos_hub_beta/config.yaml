@@ -27,6 +27,12 @@ options:
   esphome_lora: ""
   meshtastic_track: ""
   outdoor_sensors: ""
+  guard_enabled: false
+  guard_dns_enabled: false
+  guard_dns_bind: ""
+  guard_dns_clients: ""
+  guard_dns_upstream: ""
+  guard_dns_block: ""
 schema:
   vpn_enabled: bool
   vpn_lan: str?
@@ -41,3 +47,9 @@ schema:
   esphome_lora: password?
   meshtastic_track: str?
   outdoor_sensors: str?
+  guard_enabled: bool
+  guard_dns_enabled: bool
+  guard_dns_bind: str?
+  guard_dns_clients: str?
+  guard_dns_upstream: str?
+  guard_dns_block: str?

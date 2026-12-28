@@ -3,6 +3,13 @@ const path = require('path');
 const { Hub, FIRMWARE } = require('./hub');
 
 const cfg = {
+    guard: /^(1|true|yes)$/i.test(process.env.HUB_GUARD_ENABLED || ''),
+    guardLeases: process.env.HUB_GUARD_LEASES,
+    guardDns: /^(1|true|yes)$/i.test(process.env.HUB_GUARD_DNS_ENABLED || ''),
+    guardDnsBind: process.env.HUB_GUARD_DNS_BIND,
+    guardDnsClients: process.env.HUB_GUARD_DNS_CLIENTS,
+    guardDnsUpstream: process.env.HUB_GUARD_DNS_UPSTREAM,
+    guardDnsBlock: process.env.HUB_GUARD_DNS_BLOCK,
     be: process.env.HUB_BE || 'https://sensmos.com',
     owner: (process.env.HUB_OWNER || '').trim(),
     vpn: /^(1|true|yes)$/i.test(process.env.HUB_VPN_ENABLED || ''),

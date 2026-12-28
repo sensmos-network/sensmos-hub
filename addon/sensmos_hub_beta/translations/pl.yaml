@@ -10,6 +10,24 @@ configuration:
   vpn_external_port:
     name: Zewnętrzny port UDP
     description: Przekieruj ten port na port lokalny. Wpisz zero, aby panel oferował tylko przekaźnik.
+  guard_enabled:
+    name: Strażnik sieci domowej
+    description: Pasywny spis urządzeń i alerty o nowych urządzeniach.
+  guard_dns_enabled:
+    name: Filtr DNS
+    description: Wymaga włączonego strażnika i uzupełnienia wszystkich pól DNS.
+  guard_dns_bind:
+    name: Adres Huba dla DNS
+    description: Prywatny adres IPv4 Huba w sieci domowej. Port 53 UDP i TCP musi być wolny.
+  guard_dns_clients:
+    name: Urządzenia korzystające z DNS
+    description: Zarezerwowane adresy IPv4 własnych urządzeń w domu, po przecinku.
+  guard_dns_upstream:
+    name: Serwer DNS
+    description: Adres IPv4 serwera DNS obsługującego zapytania przez TCP.
+  guard_dns_block:
+    name: Blokowane domeny
+    description: Domeny po przecinku. Filtr obejmuje także ich subdomeny.
   owner:
     name: Adres portfela (opcjonalnie)
     description: >-

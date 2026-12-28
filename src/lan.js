@@ -8,7 +8,7 @@ const hubAttest = require('./attest');
 
 const LOCK_AFTER = 5, LOCK_MS = 30_000;
 
-function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors, shared, data, history, lora, mesh, connected, log, onPairingChange }) {
+function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors, shared, data, history, lora, mesh, guard, connected, log, onPairingChange }) {
     const ownerOf = () => String((typeof owner === 'function' ? owner() : owner) || '').toLowerCase();
     const tries = new Map();   // adres → { fails, lockUntil }: blokada per nadawca, nie dla całego LAN-u
     const json = (res, code, obj) => {
@@ -42,6 +42,11 @@ function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors
         }
         if (url === '/' || url === '/info') {
             return json(res, 200, { device_id: identity.id, firmware, hub: true, paired: pairing.has(), owner_set: !!ownerOf(), pubkey: identity.pubHex, ...(lora ? { lora: lora.info() } : {}) });
+        }
+        if (guard && url === '/guard' && req.method === 'GET') {
+            res.setHeader('Cache-Control', 'no-store');
+            if (!checkPin(req, res)) return;
+            return json(res, 200, guard.inventory());
         }
         if (url === '/config' && req.method === 'GET') {
             if (!checkPin(req, res)) return;

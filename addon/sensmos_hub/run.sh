@@ -12,4 +12,10 @@ export HUB_ESPHOME_LORA="$(opt esphome_lora)"
 export HUB_MESHTASTIC_TRACK="$(opt meshtastic_track)"
 export HUB_OUTDOOR="$(opt outdoor_sensors)"
 export HUB_DATA=/data
+export HUB_GUARD_ENABLED="$(opt guard_enabled)"
+export HUB_GUARD_DNS_ENABLED="$(opt guard_dns_enabled)"
+export HUB_GUARD_DNS_BIND="$(opt guard_dns_bind)"
+export HUB_GUARD_DNS_CLIENTS="$(opt guard_dns_clients)"
+export HUB_GUARD_DNS_UPSTREAM="$(opt guard_dns_upstream)"
+export HUB_GUARD_DNS_BLOCK="$(opt guard_dns_block)"
 exec node /app/src/index.js

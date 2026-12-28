@@ -75,7 +75,12 @@ class Hub {
         this.log(`Sensmos Hub ${FIRMWARE} — device_id ${this.id.id}`);
         this.log(`LoRa: sensors send to id ${this.lora.id8} (key ${this.lora.key ? 'set' : 'not set'}${this.lora.open ? ', plain frames accepted' : ''})`);
         this.logLocal(`Hub PIN: ${this.pin} (the app asks for it when pairing and exporting)`);
+        if (this.cfg.guard === true) {
+            const { Guard } = require('./guard');
+            this.guard = new Guard(this.cfg, this.cfg.ha || ha.config(), this.log).start();
+        }
         this.lan = lan.start({ port: this.cfg.port, pin: this.pin, identity: this.id, pairing: this.pairing, firmware: FIRMWARE, owner: () => this.cfg.owner || '', onOwner: o => this.setOwner(o),
+            guard: this.guard,
             sensors: () => this.ha?.snapshot() || null, shared: this.shared = new ha.Shared(this.cfg.data),
             data: () => this.dataView(), lora: this.lora, mesh: { ingest: m => (this.mesh ? this.mesh.ingest(m) : { error: 'no Home Assistant access' }) }, connected: () => !!this.chan, history: this.history = new History(this.cfg.data, { log: this.log }),
             log: this.log, onPairingChange: () => this.ws?.close() });
@@ -141,6 +146,7 @@ class Hub {
         this.ha?.stop();
         this.haLora?.stop();
         this.mesh?.stop();
+        this.guard?.stop();
         this.lorawan?.stop();
         clearInterval(this.dataT);
         this.mdns?.stop();
@@ -292,7 +298,8 @@ class Hub {
 
     ping() {
         const free = Math.min(os.freemem(), 2147483647);
-        this.send({ type: 'ping', device_id: this.id.id, free, largest: free });
+        this.send({ type: 'ping', device_id: this.id.id, free, largest: free,
+            ...(this.guard ? { guard: this.guard.report() } : {}) });
     }
 
     // Potwierdzenie Huba bez apki (0.2.0-beta8): sensmos.com/my w telefonie w tej samej sieci prosi BE, a BE
@@ -346,6 +353,7 @@ class Hub {
             case 'ota': this.log('OTA does not apply to the hub (update = new Docker image)'); return;
             case 'message': this.log('message:', JSON.stringify(m).slice(0, 200)); return;
             case 'attest_req': return this.onAttestReq(m);
+            case 'guard_ack': return this.guard?.ack(m.event);
             default:
                 if (this.debug) this.log('BE →', m.type, JSON.stringify(m).slice(0, 300));
                 else if (!QUIET.has(m.type) && !this.seen.has(m.type)) { this.seen.add(m.type); this.log('unhandled type from backend:', m.type); }
