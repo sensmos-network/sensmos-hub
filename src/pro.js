@@ -174,7 +174,11 @@ class ProAgent {
         this.netWatch = netWatch; this.netAt = 0; this.netLast = null;
         // spis urządzeń: domyślnie w sondzie bez HA; w dodatku tylko z opcją scan_devices
         this.devices = (devices ?? !ha) ? new net2.Devices(dir) : null;
-        this.ui = ui && ha ? new UiTunnel({ haUrl: uiTarget(env), wsUrl: this.be.replace(/^http/, 'ws') + '/v1/pro/ui-agent', identity, log }) : null;
+        const device = String(env.HUB_PRO_DEVICE_ID || '').trim().toLowerCase();
+        this.remoteDevice = ui && control && /^[a-f0-9]{64}$/.test(device) && this.be.startsWith('https://') ? device : null;
+        const tunnel = { wsUrl: this.be.replace(/^http/, 'ws') + '/v1/pro/ui-agent', identity, log };
+        this.ui = ui && ha ? new UiTunnel({ ...tunnel, haUrl: uiTarget(env) }) : null;
+        this.remoteUi = this.remoteDevice ? new UiTunnel(tunnel) : null;
     }
 
     loadWatch() { try { const w = JSON.parse(fs.readFileSync(path.join(this.dir, 'pro_watch.json'), 'utf8')); return Array.isArray(w) ? w.filter(x => ENTITY_RE.test(x)).slice(0, MAX_WATCH) : []; } catch { return []; } }
@@ -201,7 +205,8 @@ class ProAgent {
         // HA bez Supervisora (Docker, Core): data ostatniej kopii z integracji backup (HA 2025.1+).
         if (ha?.backup_last && !host?.backup_newest) host = { ...(host || {}), backup_newest: ha.backup_last };
         return {
-            v: 1, agent: { version: this.version, uptime_s: Math.floor((Date.now() - this.started) / 1000), mode: this.ha ? (this.env.SUPERVISOR_TOKEN ? 'addon' : 'docker') : 'probe', name: this.name || null, offline_since: this.offlineSince, control: !!this.control, account_pinned: !!this.account, caps: this.ui && this.control ? ['ui'] : [], ui_open: !!this.ui?.isOpen() },
+            v: 1, agent: { version: this.version, uptime_s: Math.floor((Date.now() - this.started) / 1000), mode: this.ha ? (this.env.SUPERVISOR_TOKEN ? 'addon' : 'docker') : 'probe', name: this.name || null, offline_since: this.offlineSince, control: !!this.control, account_pinned: !!this.account, caps: [...(this.ui && this.ha && this.control ? ['ui'] : []), ...(this.remoteDevice ? ['remote'] : [])],
+                ...(this.remoteDevice ? { remote_device_id: this.remoteDevice } : {}), ui_open: !!this.ui?.isOpen() },
             ha, host, lan, net,
         };
     }
@@ -277,7 +282,7 @@ class ProAgent {
             if (bad) res = { id: String(c?.id || '').slice(0, 64), ok: false, error: bad };
             else {
                 this.done.push(c.id); if (this.done.length > 200) this.done.shift();
-                try { res = { id: c.id, ok: true, data: await this.exec(c.action, c.args || {}) }; this.log(`Sensmos Pro: installer command ${c.action} done`); }
+                try { res = { id: c.id, ok: true, data: await this.exec(c.action, c.args || {}, c.id) }; this.log(`Sensmos Pro: installer command ${c.action} done`); }
                 catch (e) { res = { id: c.id, ok: false, error: String(e.message).slice(0, 200) }; this.log(`Sensmos Pro: installer command ${c.action} failed: ${res.error}`); }
             }
             await this.postResult(res);
@@ -336,7 +341,7 @@ class ProAgent {
         try { return JSON.parse(t).data ?? null; } catch { return null; }
     }
 
-    async exec(action, a) {
+    async exec(action, a, cmd) {
         const id = v => { const s = String(v || ''); if (!ENTITY_RE.test(s)) throw new Error('bad entity_id'); return s; };
         const slug = v => { const s = String(v || ''); if (!/^[a-z0-9_]{1,64}$/.test(s)) throw new Error('bad name'); return s; };
         switch (action) {
@@ -365,6 +370,11 @@ class ProAgent {
                 await this.haCall('POST', '/api/services/automation/reload', {});
                 return aid;
             }
+            case 'remote_open':
+                if (!this.control || !this.remoteDevice || this.remoteDevice !== a.device_id || !cmd ||
+                    !Number.isInteger(a.consent_id) || !require('./pro_remote').parseTarget(a.target))
+                    throw new Error('remote access refused');
+                return this.remoteUi.open({ cmd, args: a });
             case 'ui_open': {   // pełny interfejs HA w przeglądarce instalatora (src/pro_ui.js)
                 if (!this.ui) throw new Error('remote Home Assistant view is off on this site');
                 if (!this.ui.ha) { let info = null; try { info = await this.supCall('GET', '/core/info'); } catch {} this.ui.setTarget(uiTarget(this.env, info || {})); }
@@ -398,7 +408,10 @@ class ProAgent {
         }
     }
 
-    stopUi() { this.ui?.close('add-on stopped'); }
+    stopUi() {
+        this.ui?.close('add-on stopped');
+        this.remoteUi?.close('add-on stopped');
+    }
 
     reschedule() { clearInterval(this.t); this.t = setInterval(() => this.report().catch(e => this.log('Sensmos Pro:', e.message)), this.everyS * 1000); }
     start() {

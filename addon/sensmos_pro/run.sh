@@ -5,6 +5,7 @@ opt() { node -e "const o=require('/data/options.json');process.stdout.write(Stri
 export HUB_MODE=pro
 export HUB_PRO_CODE="$(opt installer_code)"
 export HUB_PRO_NAME="$(opt site_name)"
+export HUB_PRO_DEVICE_ID="$(opt remote_device_id)"
 export HUB_PRO_LAN="$(opt lan_checks)"
 export HUB_PRO_CONTROL="$(opt allow_control)"
 export HUB_PRO_UI="$(opt allow_remote_ui)"

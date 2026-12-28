@@ -7,6 +7,9 @@ configuration:
   site_name:
     name: Nazwa obiektu (opcjonalnie)
     description: Jak ta instalacja nazywa się w panelu instalatora, np. „Dom Kowalskich”. Można ją też zmienić w panelu.
+  remote_device_id:
+    name: ID udostępnionego noda (opcjonalnie)
+    description: Pełny identyfikator własnego noda lub Huba. Właściciel może w Moim Sensmos zakończyć bieżący podgląd Home Assistanta, a po przyjęciu zaproszenia udzielić dostępu do wybranych urządzeń LAN. Puste pole pozostawia dotychczasowy podgląd Home Assistanta.
   lan_checks:
     name: Urządzenia w sieci lokalnej do pilnowania (opcjonalnie)
     description: >-

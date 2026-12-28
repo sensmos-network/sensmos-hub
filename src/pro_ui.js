@@ -15,6 +15,7 @@
 const http = require('http');
 const https = require('https');
 const WebSocket = require('ws');
+const { Access, resolveTarget, localAddress, redirectPath } = require('./pro_remote');
 
 const IDLE_MS = 30 * 60 * 1000;
 const MAX_MS = 8 * 60 * 60 * 1000;
@@ -64,25 +65,37 @@ class UiTunnel {
 
     isOpen() { return !!this.ws && this.ws.readyState === 1; }
 
-    open() {
-        if (!this.ha) return Promise.reject(new Error('no Home Assistant address'));
+    open(remote = null) {
+        if (remote && !this.wsUrl.startsWith('wss://')) return Promise.reject(new Error('secure tunnel required'));
+        if (this.ws && (remote || this.access)) this.close('replaced');
+        if (!remote && !this.ha) return Promise.reject(new Error('no Home Assistant address'));
         if (this.ws && this.ws.readyState <= 1) { this.last = Date.now(); return Promise.resolve('already open'); }
         const ts = Math.floor(Date.now() / 1000);
-        const sig = this.id.sign(`pro-ui|${this.id.id}|${ts}`);
-        const u = `${this.wsUrl}?a=${encodeURIComponent(this.id.id)}&ts=${ts}&sig=${sig}`;
+        this.access = remote ? new Access(remote.cmd, remote.args) : null;
+        const sig = this.id.sign(`pro-ui|${this.id.id}|${ts}` + (remote ? '|' + remote.cmd : ''));
+        const u = `${this.wsUrl}?a=${encodeURIComponent(this.id.id)}&ts=${ts}&sig=${sig}` + (remote ? '&cmd=' + encodeURIComponent(remote.cmd) : '');
         return new Promise((resolve, reject) => {
             const ws = new this.WS(u, { handshakeTimeout: 15000, maxPayload: 32 * 1024 * 1024 });
             this.ws = ws;
             ws.once('open', () => {
+                if (this.ws !== ws) return;
                 this.opened = this.last = Date.now();
                 clearInterval(this.timer);
                 this.timer = setInterval(() => this.checkIdle(), 30000);
-                this.log('Sensmos Pro: remote Home Assistant view opened by the installer');
+                if (this.access) {
+                    const access = this.access;
+                    this.send(access.check());
+                    this.guard = setInterval(() => {
+                        if (access.expired()) return this.close('access expired');
+                        if (!access.nonce && access.now() - access.sent >= 2000) this.send(access.check());
+                    }, 250);
+                    this.log('Sensmos Pro: requesting owner consent');
+                } else this.log('Sensmos Pro: remote Home Assistant view opened by the installer');
                 resolve('open');
             });
-            ws.on('message', (data, isBin) => { if (!isBin) this.onFrame(data.toString()); });
+            ws.on('message', (data, isBin) => { if (!isBin && this.ws === ws) this.onFrame(data.toString()); });
             ws.once('error', e => { if (!this.opened) reject(new Error('panel tunnel: ' + e.message)); });
-            ws.once('close', () => { this.cleanup(); });
+            ws.once('close', () => { if (this.ws === ws) this.cleanup(); reject(new Error('tunnel closed')); });
         });
     }
 
@@ -95,13 +108,14 @@ class UiTunnel {
     close(why = 'closed') {
         if (!this.ws) return 'not open';
         try { this.send({ t: 'bye' }); this.ws.close(1000, why); } catch {}
-        this.log(`Sensmos Pro: remote Home Assistant view closed (${why})`);
+        this.log(`Sensmos Pro: remote view closed (${why})`);
         this.cleanup();
         return 'closed';
     }
 
     cleanup() {
         clearInterval(this.timer); this.timer = null;
+        clearInterval(this.guard); this.access = null;
         for (const s of this.streams.values()) { try { s.req?.destroy(); s.ws?.terminate(); } catch {} }
         this.streams.clear();
         this.ws = null; this.opened = 0;
@@ -112,55 +126,114 @@ class UiTunnel {
     onFrame(text) {
         let m; try { m = JSON.parse(text); } catch { return; }
         if (!m || typeof m !== 'object') return;
+        if (m.t === 'revoke') return this.close('access revoked');
+        if (m.t === 'lease') {
+            if (!this.access?.renew(m)) this.close('invalid consent');
+            return;
+        }
+        if (this.access?.expired()) return this.close('access expired');
         this.last = Date.now();
         const id = m.id | 0;
+        if (m.t === 'h' || m.t === 'wo') {
+            if (this.access) return this.remoteRequest(id, m);
+            if (m.target !== undefined || !this.ha) return this.refuse(id, m);
+        }
         switch (m.t) {
             case 'h': return this.httpReq(id, m);
             case 'wo': return this.wsOpen(id, m);
             case 'wm': { const s = this.streams.get(id); if (s?.ws && s.ws.readyState === 1) s.ws.send(m.bin ? Buffer.from(m.d || '', 'base64') : String(m.d ?? '')); return; }
-            case 'wc': { const s = this.streams.get(id); if (s) { this.streams.delete(id); try { s.req?.destroy(); s.ws?.close(); } catch {} } return; }
+            case 'wc': { const s = this.streams.get(id); if (s) { this.streams.delete(id); try { s.req?.destroy(); this.access ? s.ws?.terminate() : s.ws?.close(); } catch {} } return; }
             case 'bye': return this.close('closed in the panel');
         }
     }
 
-    httpReq(id, m) {
+    refuse(id, m) {
+        this.send(m.t === 'h' ? { t: 'he', id, err: 'refused' } : { t: 'wo', id, ok: false, err: 'refused' });
+    }
+
+    async remoteRequest(id, m) {
+        const access = this.access;
+        if (!access.permits(m.target) || !safePath(m.p) || /[\\\x00-\x1f\x7f]/.test(m.p) ||
+            (m.t === 'h' && !['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'OPTIONS', 'DELETE'].includes(m.m)) ||
+            this.streams.has(id) || this.streams.size >= 16) return this.refuse(id, m);
+        const pending = {};
+        this.streams.set(id, pending);
+        try {
+            access.endpoint ??= resolveTarget(m.target);
+            const endpoint = await access.endpoint;
+            if (this.streams.get(id) !== pending) return;
+            this.streams.delete(id);
+            if (this.access !== access || !access.permits(m.target) || localAddress(endpoint.ip)) return this.refuse(id, m);
+            if (m.t === 'h') this.httpReq(id, m, endpoint);
+            else this.wsOpen(id, m, endpoint);
+        } catch {
+            if (this.access !== access) return;
+            this.streams.delete(id);
+            this.refuse(id, m);
+        }
+    }
+
+    httpReq(id, m, endpoint) {
         const p = safePath(m.p);
         if (!p || this.streams.size >= MAX_STREAMS || this.streams.has(id)) return this.send({ t: 'he', id, err: 'refused' });
         const body = m.b ? Buffer.from(m.b, 'base64') : null;
         const headers = cleanHeaders(m.h);
-        headers.host = this.ha.host;
+        headers.host = endpoint ? endpoint.authority : this.ha.host;
         if (/text\/html/.test(headers.accept || '')) delete headers['accept-encoding'];   // strona HTML bez kompresji: BE dokleja pasek obiektu
         if (body) headers['content-length'] = String(body.length);
-        const lib = this.ha.protocol === 'https:' ? https : http;
-        const req = lib.request({ hostname: this.ha.hostname, port: this.ha.port || (this.ha.protocol === 'https:' ? 443 : 80), method: String(m.m || 'GET').toUpperCase(), path: p, headers, rejectUnauthorized: false, timeout: 60000 }, res => {
-            this.send({ t: 'hr', id, s: res.statusCode, h: resHeaders(res.headers) });
+        const dest = endpoint || this.ha;
+        const lib = dest.protocol === 'https:' ? https : http;
+        const req = lib.request({ hostname: endpoint ? endpoint.ip : dest.hostname, port: dest.port || (lib === https ? 443 : 80),
+            method: String(m.m || 'GET').toUpperCase(), path: p, headers, rejectUnauthorized: !!endpoint,
+            ...(endpoint ? { agent: false, servername: endpoint.servername } : {}), timeout: 60000 }, res => {
+            if (this.streams.get(id)?.req !== req) return res.destroy();
+            const h = resHeaders(res.headers);
+            if (endpoint) {
+                delete h.refresh;
+                if (h.location) {
+                    h.location = redirectPath(h.location, p, endpoint);
+                    if (!h.location) {
+                        this.streams.delete(id);
+                        res.destroy();
+                        return this.refuse(id, m);
+                    }
+                }
+            }
+            this.send({ t: 'hr', id, s: res.statusCode, h });
             res.on('data', buf => {
+                if (this.streams.get(id)?.req !== req) return;
                 for (let i = 0; i < buf.length; i += CHUNK) this.send({ t: 'hd', id, d: buf.subarray(i, i + CHUNK).toString('base64') });
                 if (this.ws && this.ws.bufferedAmount > HIGH_WATER) {
                     res.pause();
                     const t = setInterval(() => { if (!this.ws || this.ws.bufferedAmount < HIGH_WATER / 4) { clearInterval(t); res.resume(); } }, 50);
                 }
             });
-            res.once('end', () => { this.streams.delete(id); this.send({ t: 'he', id }); });
-            res.once('error', e => { this.streams.delete(id); this.send({ t: 'he', id, err: e.message }); });
+            res.once('end', () => { if (this.streams.get(id)?.req !== req) return; this.streams.delete(id); this.send({ t: 'he', id }); });
+            res.once('error', e => { if (this.streams.get(id)?.req !== req) return; this.streams.delete(id); this.send({ t: 'he', id, err: e.message }); });
         });
         this.streams.set(id, { req });
         req.once('timeout', () => req.destroy(new Error('Home Assistant did not answer')));
-        req.once('error', e => { if (this.streams.has(id)) { this.streams.delete(id); this.send({ t: 'he', id, err: e.message }); } });
+        req.once('error', e => { if (this.streams.get(id)?.req === req) { this.streams.delete(id); this.send({ t: 'he', id, err: e.message }); } });
         req.end(body || undefined);
     }
 
-    wsOpen(id, m) {
+    wsOpen(id, m, endpoint) {
         const p = safePath(m.p);
         if (!p || this.streams.size >= MAX_STREAMS || this.streams.has(id)) return this.send({ t: 'wo', id, ok: false, err: 'refused' });
-        const base = (this.ha.protocol === 'https:' ? 'wss://' : 'ws://') + this.ha.host;
+        const dest = endpoint || this.ha;
+        const host = endpoint ? (endpoint.ip.includes(':') ? '[' + endpoint.ip + ']' : endpoint.ip) + ':' + endpoint.port : dest.host;
+        const base = (dest.protocol === 'https:' ? 'wss://' : 'ws://') + host;
         const proto = String(m.h?.['sec-websocket-protocol'] || '').split(',').map(s => s.trim()).filter(Boolean);
-        const ws = new this.WS(base + p, proto, { headers: cleanHeaders(m.h), rejectUnauthorized: false, handshakeTimeout: 15000, maxPayload: 32 * 1024 * 1024 });
+        const headers = cleanHeaders(m.h);
+        if (endpoint) headers.host = endpoint.authority;
+        const ws = new this.WS(base + p, proto, { headers, rejectUnauthorized: !!endpoint, followRedirects: false,
+            ...(endpoint ? { servername: endpoint.servername } : {}), handshakeTimeout: 15000, maxPayload: 32 * 1024 * 1024 });
         this.streams.set(id, { ws });
-        ws.once('open', () => this.send({ t: 'wo', id, ok: true, proto: ws.protocol || undefined }));
-        ws.on('message', (data, isBin) => { this.last = Date.now(); this.send(isBin ? { t: 'wm', id, d: Buffer.from(data).toString('base64'), bin: true } : { t: 'wm', id, d: data.toString() }); });
-        ws.once('error', e => { if (ws.readyState !== 1) this.send({ t: 'wo', id, ok: false, err: e.message }); });
-        ws.once('close', () => { if (this.streams.delete(id)) this.send({ t: 'wc', id }); });
+        const current = () => this.streams.get(id)?.ws === ws;
+        ws.once('open', () => current() && this.send({ t: 'wo', id, ok: true, proto: ws.protocol || undefined }));
+        ws.on('message', (data, isBin) => { if (!current()) return; this.last = Date.now(); this.send(isBin ? { t: 'wm', id, d: Buffer.from(data).toString('base64'), bin: true } : { t: 'wm', id, d: data.toString() }); });
+        ws.once('error', e => { if (current() && ws.readyState !== 1) this.send({ t: 'wo', id, ok: false, err: e.message }); });
+        ws.once('close', () => { if (current() && this.streams.delete(id)) this.send({ t: 'wc', id }); });
     }
 }
 

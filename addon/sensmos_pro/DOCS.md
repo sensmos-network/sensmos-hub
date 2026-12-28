@@ -18,11 +18,12 @@ before you notice anything.
   and between the server and this add-on, and the server relays it. Turn off **Allow remote Home Assistant view**
   if you do not want this. If you use the *Trusted networks* sign-in with 127.0.0.1, remove that address, because
   the tunnel reaches Home Assistant from this machine.
-- **No wallet, no tokens, no crypto.** This is not a Sensmos network node and earns nothing.
+- **Supervision works without a wallet.** The agent runs separately from a Sensmos network node.
 - **What leaves your home:** the Home Assistant version and state, the number of entities, the names of
   entities that are unavailable, integrations with errors, pending updates, disk and backup info,
   results of the local network checks, and the current values of only those entities your installer
-  chose to watch. Nothing else, except while the installer has the remote view open.
+  chose to watch. If you configure a shared node ID, the report also includes that ID. During a remote
+  visit the server relays the selected web interface.
 - **To stop the supervision**, stop or uninstall this add-on. The installer can also remove the site in the panel.
 
 ## Setup
@@ -30,6 +31,20 @@ before you notice anything.
 1. Install the add-on and paste the **installer code** (SP-XXXX-XXXX) from your installer.
 2. Optionally name the site and list local devices to watch.
 3. Start the add-on. The site appears in the installer's panel within a minute.
+
+## Owner-approved access to LAN devices (beta)
+
+The existing Home Assistant view works with older agents and on the same host as the add-on.
+It needs no additional permission or invitation. To see and end a current view in My Sensmos,
+link this agent to your own node or Hub by entering its full ID in `remote_device_id`
+(`HUB_PRO_DEVICE_ID` in Docker) and restarting the agent. Ending a visit allows the installer to reconnect.
+
+For other LAN devices, enable remote actions and remote UI, set the node ID and accept an invitation
+from the same Pro account. Use **Remote access** in My Sensmos to sign the destinations and duration.
+Leaving the ID blank disables LAN access. The agent's own addresses are excluded from LAN targets.
+Home Assistant and one LAN target per site can use separate tunnels at the same time. Close the
+previous view before switching in the same browser profile because tabs share a session.
+See the [access guide](https://sensmos.com/docs/pro-remote/) for visit history and revocation.
 
 ## Docker / probe without Home Assistant
 

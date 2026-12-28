@@ -7,6 +7,9 @@ configuration:
   site_name:
     name: Site name (optional)
     description: How this installation is named in the installer's panel, e.g. "Kowalski house". Can also be changed in the panel.
+  remote_device_id:
+    name: Shared node ID (optional)
+    description: Full ID of your own node or Hub. Its owner can end the current Home Assistant view in My Sensmos and grant access to selected LAN devices after accepting an invitation. Leave blank to keep only the existing Home Assistant view.
   lan_checks:
     name: Devices to watch in the local network (optional)
     description: >-
