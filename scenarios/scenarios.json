@@ -2415,6 +2415,1314 @@
         "de": "Die App verbindet sich mit dem Funkgerät und zeigt seine Kanäle; Texte gehen in beide Richtungen im Kanal; eine Kanalnachricht kommt in der Sensmos-Gruppe als „M Name: Text“ (oder „C …“) an und „m …“ / „c …“ aus der Gruppe geht in den Kanal.",
         "pt": "A app liga-se ao rádio e mostra os seus canais; os textos vão nos dois sentidos no canal; uma mensagem do canal chega ao grupo Sensmos como „M nome: texto” (ou „C …”) e „m …” / „c …” do grupo sai no canal."
       }
+    },
+    {
+      "id": "czujnik-14-zanik",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 14 · Power loss and wake-up on ESP32-S3",
+        "pl": "Czujnik Sensmos 14 · Zanik zasilania i wybudzenie ESP32-S3",
+        "de": "Sensmos-Sensor 14 · Stromausfall und Aufwachen des ESP32-S3",
+        "pt": "Sensor Sensmos 14 · Queda de energia e despertar do ESP32-S3"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-14-zanik-pradu.yaml on a Heltec with an antenna and a 18650 cell. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 114. Use a serial logger that does not supply power to the board.",
+          "Connect USB 5 V to GPIO7 through the 10 kΩ / 20 kΩ divider. Cold-start with USB, then fully power down and start on the cell alone. Expect about 3.3 V and 0 V on GPIO7 respectively. Restore USB after sleep begins. Neither start should increase cuts (initially 0).",
+          "After the return frames, disconnect USB for 5 s with the cell attached. Reconnect it and verify that no outage was reported. Then disconnect it for the rest of this step. Expect mains=0 after the 10 s filter, one repeat 20 s later and deep sleep. The cut count must rise by one only.",
+          "Restore USB during sleep, before the 15 min timer expires. GPIO7 going high should wake the S3 immediately via ext0. Repeat the outage, this time waiting for one 15 min timer wake and the next sleep before restoring USB. Expect off=0 on the first return and off=15 on the second.",
+          "Count mains=1 transmissions in the board log for 45 s after each return. Record the timestamps. Expect exactly 2 frames, one on wake and one 20 s later. If you see 4, check whether on_boot and on_press both ran report_back. The Hub can skip identical frames.",
+          "In HA, check sensor.sensmos_lora_114_mains goes from 0 to 1. Compare sensor.sensmos_lora_114_off and sensor.sensmos_lora_114_cuts with the return frame. binary_sensor.sensmos_lora_114_silent should be off.",
+          "On Heltec V3 and V3.1, measure the 18650 cell with a multimeter just before the first return frame. Compare sensor.sensmos_lora_114_v (GPIO1 × 4.9) with the meter. Record both voltages and the difference in mV. On V3.1, compare readings with ADC_Ctrl (GPIO37) off and on. Note whether it is needed.",
+          "Report ok or fail on sensmos.com/test under czujnik-14-zanik. Include the board revision, voltages, ADC_Ctrl setting, counters and transmission times. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu z anteną i ogniwem 18650 wgraj testowy plik ESPHome sensmos-14-zanik-pradu.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 114. Odczytuj log przez port szeregowy bez podawania dodatkowego zasilania.",
+          "Podłącz 5 V z USB do GPIO7 przez dzielnik 10 kΩ / 20 kΩ. Uruchom płytkę z USB, następnie odłącz oba źródła i uruchom ją na samym ogniwie. Na GPIO7 oczekuj kolejno ok. 3,3 V i 0 V. Gdy płytka zaśnie, przywróć USB. Żaden start nie powinien zwiększyć licznika cuts (początkowo 0).",
+          "Po ramkach powrotu odłącz USB na 5 s, pozostawiając podłączone ogniwo. Podłącz USB i sprawdź, czy przerwa nie została policzona. Ponownie odłącz USB i poczekaj na sen płytki. Po 10 s filtracji oczekuj mains=0, po kolejnych 20 s powtórki i potem głębokiego snu. Licznik zaników ma wzrosnąć tylko o jeden.",
+          "Przywróć USB podczas snu, przed upływem 15 min. Stan wysoki na GPIO7 powinien natychmiast wybudzić S3 przez ext0. Powtórz zanik. Tym razem przywróć USB po jednym wybudzeniu z timera po 15 min i ponownym zaśnięciu. Przy pierwszym powrocie oczekuj off=0, przy drugim off=15.",
+          "Przez 45 s od każdego powrotu policz w logu płytki nadania z mains=1. Zapisz czasy. Mają być dokładnie 2 ramki, od razu po wybudzeniu i po 20 s. Jeśli są 4, sprawdź, czy on_boot i on_press uruchomiły report_back dwukrotnie. Hub może pominąć identyczną ramkę.",
+          "W HA sprawdź, czy sensor.sensmos_lora_114_mains przechodzi z 0 na 1. Porównaj sensor.sensmos_lora_114_off i sensor.sensmos_lora_114_cuts z ramką powrotu. Encja binary_sensor.sensmos_lora_114_silent powinna mieć stan off.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa 18650 tuż przed pierwszą ramką powrotu. Porównaj sensor.sensmos_lora_114_v (GPIO1 × 4,9) z miernikiem. Zapisz oba napięcia i różnicę w mV. Na V3.1 porównaj odczyty z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zanotuj, czy trzeba go włączyć.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-14-zanik. Podaj rewizję płytki, napięcia, ustawienie ADC_Ctrl, liczniki i czasy nadań. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-14-zanik-pradu.yaml auf einem Heltec mit Antenne und 18650-Zelle. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 114. Lies das Log aus, ohne das Board dabei mit Strom zu versorgen.",
+          "Verbinde USB 5 V über den Spannungsteiler 10 kΩ / 20 kΩ mit GPIO7. Starte mit USB, trenne dann beide Stromquellen und starte nur mit der Zelle. Erwarte an GPIO7 zuerst etwa 3,3 V, dann 0 V. Schließe USB im Tiefschlaf wieder an. Kein Start darf den Zähler cuts erhöhen (Anfangswert 0).",
+          "Trenne USB nach den Rückkehrmeldungen für 5 s und lass die Zelle angeschlossen. Schließe USB wieder an. Es darf kein Ausfall gemeldet werden. Trenne USB erneut, bis das Board schläft. Erwarte nach 10 s Filterzeit mains=0, 20 s später eine Wiederholung und danach Tiefschlaf. Der Ausfallzähler darf nur um eins steigen.",
+          "Schließe USB im Tiefschlaf vor Ablauf der 15 min wieder an. Der hohe Pegel an GPIO7 sollte den S3 sofort über ext0 wecken. Wiederhole den Ausfall. Schließe USB diesmal erst an, wenn der Timer das Board nach 15 min einmal geweckt hat und es wieder schläft. Erwarte zuerst off=0, beim zweiten Mal off=15.",
+          "Zähle nach jeder Rückkehr 45 s lang die Sendungen mit mains=1 im Board-Log. Notiere die Zeitstempel. Erwarte genau 2 Frames, sofort nach dem Aufwachen und 20 s später. Prüfe bei 4 Frames, ob on_boot und on_press beide report_back ausgeführt haben. Der Hub kann identische Frames verwerfen.",
+          "Prüfe in HA, ob sensor.sensmos_lora_114_mains von 0 auf 1 wechselt. Vergleiche sensor.sensmos_lora_114_off und sensor.sensmos_lora_114_cuts mit dem Frame bei der Rückkehr. binary_sensor.sensmos_lora_114_silent sollte auf off stehen.",
+          "Miss auf Heltec V3 und V3.1 die Spannung der 18650-Zelle mit dem Multimeter kurz vor dem ersten Frame nach der Rückkehr. Vergleiche sensor.sensmos_lora_114_v (GPIO1 × 4,9) mit dem Messwert. Notiere beide Spannungen und die Differenz in mV. Vergleiche bei V3.1 die Werte mit und ohne aktiviertes ADC_Ctrl (GPIO37). Notiere, ob es erforderlich ist.",
+          "Melde auf sensmos.com/test unter czujnik-14-zanik ok oder fail. Gib Board-Revision, Spannungen, ADC_Ctrl-Einstellung, Zählerstände und Sendezeiten an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-14-zanik-pradu.yaml na Heltec com antena e célula 18650. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 114. Colete o log sem alimentar a placa pelo cabo de leitura.",
+          "Ligue os 5 V do USB ao GPIO7 pelo divisor de 10 kΩ / 20 kΩ. Inicie com USB, desconecte as duas fontes e inicie só com a célula. Espere cerca de 3,3 V e depois 0 V no GPIO7. Religue o USB após a placa entrar em sono profundo. Nenhuma partida deve aumentar o contador cuts (valor inicial 0).",
+          "Após os quadros de retorno, desconecte o USB por 5 s com a célula ligada. Religue o USB e confira se a queda não foi registrada. Desconecte o USB de novo até a placa entrar em sono profundo. Espere mains=0 após os 10 s do filtro, uma repetição 20 s depois e sono profundo. O contador deve aumentar só uma vez.",
+          "Religue o USB durante o sono profundo, antes dos 15 min do temporizador. O nível alto no GPIO7 deve despertar o S3 imediatamente via ext0. Repita a queda. Desta vez, espere o temporizador despertar a placa uma vez após 15 min e ela voltar a dormir. Religue o USB. Espere off=0 no primeiro retorno e off=15 no segundo.",
+          "Nos 45 s após cada retorno, conte as transmissões com mains=1 no log da placa. Anote os horários. Espere exatamente 2 quadros, um ao despertar e outro 20 s depois. Se houver 4, confira se tanto on_boot quanto on_press executaram report_back. O Hub pode descartar quadros idênticos.",
+          "No HA, confira se sensor.sensmos_lora_114_mains muda de 0 para 1. Compare sensor.sensmos_lora_114_off e sensor.sensmos_lora_114_cuts com o quadro de retorno. O estado de binary_sensor.sensmos_lora_114_silent deve ser off.",
+          "Na Heltec V3 e na V3.1, meça a tensão da célula 18650 com um multímetro logo antes do primeiro quadro de retorno. Compare sensor.sensmos_lora_114_v (GPIO1 × 4,9) com o multímetro. Anote as duas tensões e a diferença em mV. Na V3.1, compare as leituras com ADC_Ctrl (GPIO37) desligado e ligado. Registre se foi preciso ativá-lo.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-14-zanik. Inclua a revisão da placa, as tensões, o ajuste de ADC_Ctrl, os contadores e os horários de transmissão. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "Neither cold start counts as an outage. Each real outage adds one cut. GPIO7 wakes the S3 via ext0 and each return sends exactly two frames 20 s apart. The reported voltage agrees with the meter.",
+        "pl": "Żaden zimny start nie zwiększa licznika. Każdy rzeczywisty zanik zwiększa go o jeden. GPIO7 budzi S3 przez ext0, a po każdym powrocie płytka nadaje dokładnie dwie ramki w odstępie 20 s. Napięcie zgadza się z miernikiem.",
+        "de": "Kein Kaltstart erhöht den Zähler. Jeder echte Ausfall zählt einmal. GPIO7 weckt den S3 über ext0. Bei jeder Rückkehr sendet das Board genau zwei Frames im Abstand von 20 s. Die Spannung stimmt mit dem Multimeter überein.",
+        "pt": "Nenhuma partida a frio aumenta o contador. Cada queda real conta uma vez. O GPIO7 desperta o S3 via ext0 e a placa envia exatamente dois quadros com intervalo de 20 s a cada retorno. A tensão confere com o multímetro."
+      }
+    },
+    {
+      "id": "czujnik-01-pogoda",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 01 · BME280 weather readings and sleep current",
+        "pl": "Czujnik Sensmos 01 · Pogoda z BME280 i prąd snu",
+        "de": "Sensmos-Sensor 01 · Wetterdaten vom BME280 und Strom im Tiefschlaf",
+        "pt": "Sensor Sensmos 01 · Dados do BME280 e consumo em sono profundo"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-01-pogoda-bme280.yaml on a Heltec with an antenna and a 18650 cell. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 101.",
+          "Connect BME280 VCC to Vext, SDA to GPIO41, SCL to GPIO42, and both GND and SDO to ground (0x76). On a cold start, trace GPIO36 and I2C. GPIO36 must go low to enable Vext before the first I2C access. Check for the 10 ms start-up delay.",
+          "Check the first boot log. The BME280 should respond at 0x76 on the first attempt, without a reset or retry. Expect one frame with t, h, p and v before sleep.",
+          "In HA, compare sensor.sensmos_lora_101_t (°C), sensor.sensmos_lora_101_h (%) and sensor.sensmos_lora_101_p (local pressure in hPa) with that frame. The values should match and binary_sensor.sensmos_lora_101_silent should be off.",
+          "On Heltec V3 and V3.1, measure the 18650 cell with a multimeter during the reading. Compare sensor.sensmos_lora_101_v (GPIO1 × 4.9) with the meter. Record both voltages and the difference in mV. On V3.1, compare readings with ADC_Ctrl (GPIO37) off and on. Note whether it is needed.",
+          "Disconnect USB. Put the multimeter in series with the cell and record active current in mA and stable sleep current in µA. Vext should turn off and current should drop after transmission. After 10 min of sleep expect one new frame.",
+          "Report ok or fail on sensmos.com/test under czujnik-01-pogoda. Include the board revision, first detection result, both currents, voltages and ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu z anteną i ogniwem 18650 wgraj testowy plik ESPHome sensmos-01-pogoda-bme280.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 101.",
+          "Podłącz VCC czujnika BME280 do Vext, SDA do GPIO41, SCL do GPIO42, GND i SDO do masy (0x76). Przy zimnym starcie sprawdź przebiegi GPIO36 i I2C. Stan niski na GPIO36 ma włączyć Vext przed pierwszą transmisją I2C. Sprawdź, czy płytka odczekała 10 ms na rozruch.",
+          "Sprawdź log pierwszego startu. BME280 ma odpowiedzieć pod adresem 0x76 za pierwszym razem, bez resetu i ponawiania próby. Przed snem powinna wyjść jedna ramka z t, h, p i v.",
+          "W HA porównaj sensor.sensmos_lora_101_t (°C), sensor.sensmos_lora_101_h (%) i sensor.sensmos_lora_101_p (ciśnienie na miejscu w hPa) z ramką. Wartości mają się zgadzać, a binary_sensor.sensmos_lora_101_silent ma mieć stan off.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa 18650 podczas pomiaru BME280. Porównaj sensor.sensmos_lora_101_v (GPIO1 × 4,9) z miernikiem. Zapisz oba napięcia i różnicę w mV. Na V3.1 porównaj odczyty z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zanotuj, czy trzeba go włączyć.",
+          "Odłącz USB. Włącz multimetr szeregowo z ogniwem. Zapisz prąd pracy w mA i ustalony prąd snu w µA. Po nadaniu ramki Vext ma się wyłączyć, a prąd spaść. Po 10 min snu oczekuj jednej nowej ramki.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-01-pogoda. Podaj rewizję płytki, wynik pierwszego wykrycia, oba prądy, napięcia i ustawienie ADC_Ctrl. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-01-pogoda-bme280.yaml auf einem Heltec mit Antenne und 18650-Zelle. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 101.",
+          "Verbinde VCC des BME280 mit Vext, SDA mit GPIO41, SCL mit GPIO42 sowie GND und SDO mit Masse (0x76). Miss beim Kaltstart die Signale an GPIO36 und am I2C-Bus. GPIO36 muss vor dem ersten I2C-Zugriff auf Low gehen und Vext einschalten. Prüfe die Wartezeit von 10 ms.",
+          "Prüfe das erste Startprotokoll. Der BME280 sollte unter 0x76 beim ersten Versuch ohne Reset oder erneute Abfrage antworten. Vor dem Tiefschlaf sollte genau ein Frame mit t, h, p und v gesendet werden.",
+          "Vergleiche in HA sensor.sensmos_lora_101_t (°C), sensor.sensmos_lora_101_h (%) und sensor.sensmos_lora_101_p (Luftdruck vor Ort in hPa) mit dem Frame. Die Messwerte sollten übereinstimmen und binary_sensor.sensmos_lora_101_silent sollte auf off stehen.",
+          "Miss auf Heltec V3 und V3.1 die Spannung der 18650-Zelle mit dem Multimeter während der BME280-Messung. Vergleiche sensor.sensmos_lora_101_v (GPIO1 × 4,9) mit dem Messwert. Notiere beide Spannungen und die Differenz in mV. Vergleiche bei V3.1 die Werte mit und ohne aktiviertes ADC_Ctrl (GPIO37). Notiere, ob es erforderlich ist.",
+          "Trenne USB. Schalte das Multimeter in Reihe mit der Zelle. Notiere den Betriebsstrom in mA und den stabilen Schlafstrom in µA. Nach dem Senden sollte Vext abschalten und der Strom sinken. Nach 10 min Tiefschlaf sollte ein neuer Frame folgen.",
+          "Melde auf sensmos.com/test unter czujnik-01-pogoda ok oder fail. Gib Board-Revision, Ergebnis der ersten Erkennung, beide Stromwerte, Spannungen und ADC_Ctrl-Einstellung an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-01-pogoda-bme280.yaml na Heltec com antena e célula 18650. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 101.",
+          "Ligue o VCC do BME280 a Vext, SDA ao GPIO41, SCL ao GPIO42 e GND e SDO ao terra (0x76). Na partida a frio, observe os sinais do GPIO36 e do barramento I2C. O nível baixo no GPIO36 deve ativar Vext antes do primeiro acesso I2C. Confira a espera de 10 ms.",
+          "Confira o log da primeira inicialização. O BME280 deve responder em 0x76 na primeira tentativa, sem reinicialização nem nova tentativa. Antes do sono profundo deve sair um quadro com t, h, p e v.",
+          "No HA, compare sensor.sensmos_lora_101_t (°C), sensor.sensmos_lora_101_h (%) e sensor.sensmos_lora_101_p (pressão local em hPa) com o quadro. Os valores devem coincidir e binary_sensor.sensmos_lora_101_silent deve estar em off.",
+          "Na Heltec V3 e na V3.1, meça a tensão da célula 18650 com um multímetro durante a leitura do BME280. Compare sensor.sensmos_lora_101_v (GPIO1 × 4,9) com o multímetro. Anote as duas tensões e a diferença em mV. Na V3.1, compare as leituras com ADC_Ctrl (GPIO37) desligado e ligado. Registre se foi preciso ativá-lo.",
+          "Desconecte o USB. Ligue o multímetro em série com a célula. Anote a corrente em operação em mA e a corrente estabilizada em sono profundo em µA. Após a transmissão, Vext deve desligar e a corrente deve cair. Espere um novo quadro após 10 min de sono.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-01-pogoda. Inclua a revisão da placa, o resultado da primeira detecção, as correntes, as tensões e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "Vext comes on before I2C. The first attempt gives all three weather readings and the cell voltage matches the meter. Vext turns off in sleep, current drops and one frame follows each wake-up.",
+        "pl": "Vext włącza się przed I2C. Pierwsza próba daje trzy odczyty pogody, a napięcie ogniwa zgadza się z miernikiem. We śnie Vext się wyłącza i prąd spada. Po każdym wybudzeniu wychodzi jedna ramka.",
+        "de": "Vext schaltet vor dem ersten I2C-Zugriff ein. Alle drei Wetterwerte liegen beim ersten Versuch vor. Die Zellspannung stimmt mit dem Multimeter überein. Im Tiefschlaf ist Vext aus und der Strom sinkt. Nach jedem Aufwachen folgt ein Frame.",
+        "pt": "Vext liga antes do acesso I2C. As três leituras meteorológicas chegam na primeira tentativa e a tensão da célula confere com o multímetro. No sono profundo, Vext desliga e a corrente cai. A placa envia um quadro a cada despertar."
+      }
+    },
+    {
+      "id": "czujnik-02-smog",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 02 · PMS5003 fan start and particulate readings",
+        "pl": "Czujnik Sensmos 02 · Rozruch wentylatora PMS5003 i pomiary pyłu",
+        "de": "Sensmos-Sensor 02 · Lüfterstart und Feinstaubmessung mit dem PMS5003",
+        "pt": "Sensor Sensmos 02 · Partida do ventilador e leituras de partículas do PMS5003"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-02-smog-pms5003.yaml on a Heltec with an antenna and a 18650 cell. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 102.",
+          "Power the PMS5003 from Vext through a 3.3 V to 5 V boost converter rated for at least 300 mA. Use common ground. Connect sensor TX to GPIO7 and RX to GPIO6 (9600 baud). Leave SET and RESET open. Run on the cell without USB.",
+          "On Heltec V3 and V3.1, measure the 18650 cell with a multimeter just before the fan starts. Compare sensor.sensmos_lora_102_v (GPIO1 × 4.9) with the meter. Record both voltages and the difference in mV. On V3.1, compare readings with ADC_Ctrl (GPIO37) off and on. Note whether it is needed.",
+          "Probe 3V3 against GND as GPIO36 goes low and the fan starts. Capture the voltage before start and the minimum with an oscilloscope. Record the drop in mV. The fan should start without a brownout message or a board reset.",
+          "Allow 30 s for warm-up. In the next 15 s, count complete PM1, PM2.5 and PM10 sets in the UART log. Count only the atmospheric readings, skipping lines marked Standard. Expect at least 5 sets. For each channel, take the median of its last 5 values.",
+          "Check the single LoRa frame and compare sensor.sensmos_lora_102_pm1, sensor.sensmos_lora_102_pm25 and sensor.sensmos_lora_102_pm10 in HA with those medians (µg/m³). Expect binary_sensor.sensmos_lora_102_silent to be off. The fan should stop for the 15 min sleep.",
+          "Report ok or fail on sensmos.com/test under czujnik-02-smog. Include the board revision, cell voltages, ADC_Ctrl setting, 3V3 drop, any resets and sample count. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu z anteną i ogniwem 18650 wgraj testowy plik ESPHome sensmos-02-smog-pms5003.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 102.",
+          "Zasil PMS5003 z Vext przez przetwornicę 3,3 V → 5 V o wydajności co najmniej 300 mA. Połącz masy. Podłącz TX czujnika do GPIO7, RX do GPIO6 (9600 bodów). Zostaw SET i RESET niepodłączone. Testuj na ogniwie bez USB.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa 18650 tuż przed startem wentylatora. Porównaj sensor.sensmos_lora_102_v (GPIO1 × 4,9) z miernikiem. Zapisz oba napięcia i różnicę w mV. Na V3.1 porównaj odczyty z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zanotuj, czy trzeba go włączyć.",
+          "Gdy GPIO36 przechodzi w stan niski i rusza wentylator, zmierz oscyloskopem 3V3 względem GND. Zapisz napięcie przed startem, minimum i spadek w mV. Wentylator ma ruszyć bez komunikatu brownout i bez resetu płytki.",
+          "Odczekaj 30 s na rozgrzanie czujnika. W kolejnych 15 s policz w logu UART kompletne zestawy PM1, PM2,5 i PM10. Licz tylko odczyty atmosferyczne, pomijając wiersze Standard. Oczekuj co najmniej 5 zestawów. Dla każdej frakcji wyznacz medianę z ostatnich 5 wartości.",
+          "Sprawdź jedną ramkę LoRa i porównaj w HA sensor.sensmos_lora_102_pm1, sensor.sensmos_lora_102_pm25 i sensor.sensmos_lora_102_pm10 z wyznaczonymi medianami (µg/m³). Encja binary_sensor.sensmos_lora_102_silent ma mieć stan off. Wentylator powinien się zatrzymać na 15 min snu.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-02-smog. Podaj rewizję płytki, napięcia ogniwa, ustawienie ADC_Ctrl, spadek 3V3, ewentualne resety i liczbę odczytów. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-02-smog-pms5003.yaml auf einem Heltec mit Antenne und 18650-Zelle. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 102.",
+          "Versorge den PMS5003 über Vext und einen Aufwärtswandler von 3,3 V auf 5 V mit mindestens 300 mA. Verbinde die Masseleitungen, Sensor-TX mit GPIO7 und RX mit GPIO6 (9600 Baud). Lass SET und RESET offen. Teste im Batteriebetrieb ohne USB.",
+          "Miss auf Heltec V3 und V3.1 die Spannung der 18650-Zelle mit dem Multimeter unmittelbar vor dem Lüfterstart. Vergleiche sensor.sensmos_lora_102_v (GPIO1 × 4,9) mit dem Messwert. Notiere beide Spannungen und die Differenz in mV. Vergleiche bei V3.1 die Werte mit und ohne aktiviertes ADC_Ctrl (GPIO37). Notiere, ob es erforderlich ist.",
+          "Miss mit dem Oszilloskop 3V3 gegen GND, wenn GPIO36 auf Low geht und der Lüfter anläuft. Notiere die Spannung vor dem Start, den Tiefstwert und den Einbruch in mV. Der Lüfter sollte ohne Brownout-Meldung und ohne Neustart des Boards anlaufen.",
+          "Warte die Aufwärmzeit von 30 s ab. Zähle in den nächsten 15 s im UART-Log die vollständigen Datensätze mit PM1, PM2,5 und PM10. Zähle nur die Umgebungswerte und überspringe Zeilen mit Standard. Erwarte mindestens 5 Datensätze. Bestimme für jede Partikelgröße den Median der letzten 5 Werte.",
+          "Prüfe den einzelnen LoRa-Frame und vergleiche in HA sensor.sensmos_lora_102_pm1, sensor.sensmos_lora_102_pm25 und sensor.sensmos_lora_102_pm10 mit den Medianen (µg/m³). binary_sensor.sensmos_lora_102_silent sollte auf off stehen. Der Lüfter sollte für die 15 min Tiefschlaf anhalten.",
+          "Melde auf sensmos.com/test unter czujnik-02-smog ok oder fail. Gib Board-Revision, Zellspannungen, ADC_Ctrl-Einstellung, Spannungseinbruch an 3V3, eventuelle Neustarts und Anzahl der Datensätze an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-02-smog-pms5003.yaml na Heltec com antena e célula 18650. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 102.",
+          "Alimente o PMS5003 por Vext com um conversor de 3,3 V para 5 V de pelo menos 300 mA. Use terra comum. Ligue TX do sensor ao GPIO7 e RX ao GPIO6 (9600 baud). Deixe SET e RESET desconectados. Teste com a célula, sem USB.",
+          "Na Heltec V3 e na V3.1, meça a tensão da célula 18650 com um multímetro logo antes da partida do ventilador. Compare sensor.sensmos_lora_102_v (GPIO1 × 4,9) com o multímetro. Anote as duas tensões e a diferença em mV. Na V3.1, compare as leituras com ADC_Ctrl (GPIO37) desligado e ligado. Registre se foi preciso ativá-lo.",
+          "Meça 3V3 em relação ao GND com um osciloscópio quando o GPIO36 passar para nível baixo e o ventilador partir. Anote a tensão anterior, a mínima e a queda em mV. O ventilador deve partir sem aviso de brownout nem reinicialização da placa.",
+          "Aguarde 30 s para o aquecimento. Nos 15 s seguintes, conte no log da UART os conjuntos completos de PM1, PM2,5 e PM10. Conte só as leituras atmosféricas e ignore as linhas com Standard. Espere pelo menos 5 conjuntos. Calcule a mediana dos últimos 5 valores de cada fração.",
+          "Confira o único quadro LoRa e compare sensor.sensmos_lora_102_pm1, sensor.sensmos_lora_102_pm25 e sensor.sensmos_lora_102_pm10 no HA com as medianas (µg/m³). O estado de binary_sensor.sensmos_lora_102_silent deve ser off. O ventilador deve parar durante os 15 min de sono.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-02-smog. Inclua a revisão da placa, as tensões da célula, o ajuste de ADC_Ctrl, a queda em 3V3, eventuais reinicializações e a contagem de leituras. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The fan starts without a brownout or reset. At least 5 complete readings arrive in 15 s after warm-up. HA shows the median of the last five values for each channel and a cell voltage consistent with the multimeter.",
+        "pl": "Wentylator rusza bez brownoutu i resetu. W ciągu 15 s po rozgrzewce przychodzi co najmniej 5 pełnych odczytów. W HA widać mediany z ostatnich pięciu odczytów i napięcie ogniwa zgodne z miernikiem.",
+        "de": "Der Lüfter startet ohne Brownout oder Neustart. Nach dem Aufwärmen kommen in 15 s mindestens 5 vollständige Datensätze an. HA zeigt die Mediane der letzten fünf Messungen und die mit dem Multimeter gemessene Zellspannung.",
+        "pt": "O ventilador parte sem brownout nem reinicialização. Após o aquecimento chegam pelo menos 5 leituras completas em 15 s. O HA mostra as medianas das últimas cinco leituras e a tensão da célula confere com o multímetro."
+      }
+    },
+    {
+      "id": "czujnik-09-burze",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 09 · AS3935 lightning detection and storm alerts",
+        "pl": "Czujnik Sensmos 09 · Wykrywanie wyładowań i burz z AS3935",
+        "de": "Sensmos-Sensor 09 · Blitzerkennung und Gewittermeldungen mit dem AS3935",
+        "pt": "Sensor Sensmos 09 · Detecção de raios e avisos de tempestade com o AS3935"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-09-burze-as3935.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 109.",
+          "Connect VCC, SI, A0 and A1 of the AS3935 to 3V3, GND to ground, SDA to GPIO41, SCL to GPIO42 and IRQ to GPIO4. On boot, check that the I2C scan finds 0x03 and the sensor starts without errors.",
+          "Place the module 30 cm from the board indoors. During a quiet 10 min window, count Disturber log entries separately from Noise. Record the count, including zero. Disturbers alone must leave strikes=0 and storm=0.",
+          "After 30 min without strikes, use an AS3935 lightning simulator or observe a real strike from indoors. Check for an IRQ pulse on GPIO4 and a Lightning entry in the log. The first strike should trigger a storm=1 frame immediately, before the next 10 min report.",
+          "Compare the next 10 min report with HA. Check sensor.sensmos_lora_109_strikes against the strike count, sensor.sensmos_lora_109_km against the shortest valid distance (1–40 km) and sensor.sensmos_lora_109_en against the highest energy. A strike outside that range still counts but may have no km value.",
+          "Time 30 min from the last strike. Expect a storm=0 frame as soon as the interval ends. In HA, sensor.sensmos_lora_109_storm should follow 0 → 1 → 0 and binary_sensor.sensmos_lora_109_silent should stay off.",
+          "Report ok or fail on sensmos.com/test under czujnik-09-burze. Include the Disturber count at 30 cm, IRQ observation, strike source and storm frame times. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-09-burze-as3935.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 109.",
+          "Podłącz VCC, SI, A0 i A1 układu AS3935 do 3V3, GND do masy, SDA do GPIO41, SCL do GPIO42, a IRQ do GPIO4. Przy starcie sprawdź, czy skan I2C znajduje adres 0x03 i czujnik uruchamia się bez błędów.",
+          "Umieść moduł w pomieszczeniu 30 cm od płytki. Przez 10 min bez wyładowań policz w logu wpisy Disturber, pomijając Noise. Zapisz liczbę, również gdy wynosi zero. Same zakłócenia nie powinny zmienić strikes=0 ani storm=0.",
+          "Po 30 min bez wyładowań użyj symulatora wyładowań do AS3935 albo obserwuj z budynku rzeczywiste wyładowanie. Sprawdź impuls IRQ na GPIO4 i wpis Lightning w logu. Pierwsze wyładowanie ma od razu wywołać ramkę storm=1, bez czekania na koniec 10-minutowego okna.",
+          "Porównaj następny raport za 10 min z HA. Sprawdź, czy sensor.sensmos_lora_109_strikes podaje liczbę wyładowań, sensor.sensmos_lora_109_km najmniejszą prawidłową odległość (1–40 km), a sensor.sensmos_lora_109_en największą energię. Wyładowanie poza zakresem też się liczy, choć w ramce może brakować km.",
+          "Od ostatniego wyładowania odmierz 30 min ciszy. Gdy upłyną, powinna od razu wyjść ramka storm=0. W HA oczekuj zmian sensor.sensmos_lora_109_storm w kolejności 0 → 1 → 0. Encja binary_sensor.sensmos_lora_109_silent ma pozostać w stanie off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-09-burze. Podaj liczbę wpisów Disturber z 30 cm, wynik próby IRQ, źródło wyładowania i czasy ramek storm. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-09-burze-as3935.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 109.",
+          "Verbinde VCC, SI, A0 und A1 des AS3935 mit 3V3, GND mit Masse, SDA mit GPIO41, SCL mit GPIO42 und IRQ mit GPIO4. Prüfe beim Start, ob der I2C-Scan 0x03 findet und der Sensor ohne Fehler startet.",
+          "Platziere das Modul im Haus 30 cm vom Board entfernt. Zähle 10 min lang ohne Blitze die Disturber-Meldungen im Log getrennt von Noise. Notiere auch einen Wert von null. Bei reinen Störungen müssen strikes=0 und storm=0 bleiben.",
+          "Nutze nach 30 min ohne Blitze einen Blitzsimulator für den AS3935 oder beobachte einen echten Blitz vom Gebäude aus. Prüfe den IRQ-Impuls an GPIO4 und den Lightning-Eintrag im Log. Der erste Blitz sollte sofort einen Frame mit storm=1 auslösen, noch vor dem nächsten 10-Minuten-Bericht.",
+          "Vergleiche den nächsten 10-Minuten-Bericht mit HA. Prüfe sensor.sensmos_lora_109_strikes anhand der Blitzanzahl, sensor.sensmos_lora_109_km anhand der kürzesten gültigen Entfernung (1–40 km) und sensor.sensmos_lora_109_en anhand der höchsten Energie. Ein Blitz außerhalb des Bereichs zählt auch, selbst wenn km im Frame fehlt.",
+          "Miss 30 min ab dem letzten Blitz. Direkt danach sollte ein Frame mit storm=0 folgen. In HA sollte sensor.sensmos_lora_109_storm von 0 auf 1 und zurück auf 0 wechseln. binary_sensor.sensmos_lora_109_silent sollte auf off bleiben.",
+          "Melde auf sensmos.com/test unter czujnik-09-burze ok oder fail. Gib Disturber-Anzahl bei 30 cm, IRQ-Befund, Blitzquelle und Zeiten der storm-Frames an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-09-burze-as3935.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 109.",
+          "Ligue VCC, SI, A0 e A1 do AS3935 a 3V3, GND ao terra, SDA ao GPIO41, SCL ao GPIO42 e IRQ ao GPIO4. Na inicialização, confira se a varredura I2C encontra o endereço 0x03 e o sensor inicia sem erros.",
+          "Coloque o módulo em ambiente interno a 30 cm da placa. Durante 10 min sem raios, conte as mensagens Disturber no log, sem incluir Noise. Anote a contagem, mesmo se for zero. Se houver apenas interferências, os valores devem continuar em strikes=0 e storm=0.",
+          "Após 30 min sem raios, use um simulador de raios para o AS3935 ou observe uma descarga real de dentro do prédio. Confira o pulso de IRQ no GPIO4 e a mensagem Lightning no log. O primeiro raio deve gerar um quadro storm=1 imediatamente, antes do próximo relatório de 10 min.",
+          "Compare o próximo relatório de 10 min com o HA. Confira se sensor.sensmos_lora_109_strikes mostra o total de raios, sensor.sensmos_lora_109_km a menor distância válida (1–40 km) e sensor.sensmos_lora_109_en a maior energia. Um raio fora desse intervalo também conta, mesmo que o quadro não traga km.",
+          "Conte 30 min sem raios a partir da última descarga. Assim que o intervalo terminar, espere um quadro storm=0. No HA, sensor.sensmos_lora_109_storm deve passar de 0 para 1 e voltar a 0. O estado de binary_sensor.sensmos_lora_109_silent deve continuar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-09-burze. Inclua a contagem de Disturber a 30 cm, o resultado do teste de IRQ, a origem do raio e os horários dos quadros storm. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The AS3935 responds at 0x03 and signals on GPIO4. Disturbers do not trigger a storm. A strike sends storm=1 immediately and 30 min without another strike sends storm=0. HA matches the 10 min report.",
+        "pl": "AS3935 odpowiada pod adresem 0x03 i zgłasza przerwanie na GPIO4. Zakłócenia nie wywołują alarmu. Po wyładowaniu od razu wychodzi storm=1, a po 30 min ciszy storm=0. Dane w HA zgadzają się z raportem za 10 min.",
+        "de": "Der AS3935 antwortet unter 0x03 und meldet das Ereignis an GPIO4. Störungen lösen keinen Gewitteralarm aus. Auf den ersten Blitz folgt sofort storm=1, nach 30 min ohne weiteren Blitz storm=0. HA stimmt mit dem 10-Minuten-Bericht überein.",
+        "pt": "O AS3935 responde em 0x03 e sinaliza no GPIO4. Interferências não disparam o alerta. O primeiro raio gera storm=1 imediatamente e 30 min sem novos raios geram storm=0. Os dados no HA conferem com o relatório de 10 min."
+      }
+    },
+    {
+      "id": "czujnik-19-szum",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 19 · Noise floor and channel occupancy at 868.1 MHz",
+        "pl": "Czujnik Sensmos 19 · Poziom szumu i zajętość kanału 868,1 MHz",
+        "de": "Sensmos-Sensor 19 · Rauschpegel und Kanalbelegung bei 868,1 MHz",
+        "pt": "Sensor Sensmos 19 · Nível de ruído e ocupação do canal em 868,1 MHz"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-19-szum-868.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 119.",
+          "Use ESPHome 2026.12 with SX1262 noise_floor. Place a second board or calibrated SDR alongside it. Match 868.1 MHz, 125 kHz bandwidth and antenna orientation. Use a separate sub such as 139 for a second board. Align three 10 min windows on both receivers.",
+          "Use the first 10 min to establish lora_noise, the median of valid RSSI samples taken once per second while listening. Mark the board’s own transmission in the log. The first frame may lack lora_busy_pct because there is no previous baseline yet.",
+          "After each of the first two transmissions, check that listening resumes. Inspect the next frame in the log and sensor.sensmos_lora_119_lora_noise in HA. Each new frame must contain a finite lora_noise in dBm. A missing key, NaN or only a stale HA value fails this check.",
+          "For windows 2 and 3, compare sensor.sensmos_lora_119_lora_busy_pct and lora_noise with the reference. The lora_busy_pct value is the percentage of valid samples at least 10 dB above the previous window’s lora_noise. Exclude transmission and packet reception. Record both pairs and the differences in dB and percentage points. Expect agreement within measurement uncertainty.",
+          "Check sensor.sensmos_lora_119_lora_pkt against the number of matching LoRa frames received in 10 min. If lora_pkt > 0, sensor.sensmos_lora_119_lora_rssi should match the strongest frame in dBm. With lora_pkt=0 the frame may omit lora_rssi. Expect binary_sensor.sensmos_lora_119_silent to be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-19-szum. Include the reference receiver, transmission times, lora_noise and lora_busy_pct readings and differences. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-19-szum-868.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 119.",
+          "Użyj ESPHome 2026.12 z noise_floor dla SX1262. Obok ustaw drugą płytkę lub skalibrowany odbiornik SDR. Ustaw 868,1 MHz, pasmo 125 kHz i tak samo skieruj anteny. Drugiej płytce nadaj osobny sub, np. 139. Zsynchronizuj trzy okna po 10 min na obu odbiornikach.",
+          "Pierwsze 10 min przeznacz na ustalenie lora_noise, czyli mediany poprawnych próbek RSSI pobieranych co 1 s w trakcie nasłuchu. Zaznacz w logu własne nadanie płytki. W pierwszej ramce może brakować lora_busy_pct, bo nie ma jeszcze poziomu odniesienia z poprzedniego okna.",
+          "Po każdym z dwóch pierwszych nadań sprawdź, czy radio wraca do nasłuchu. Porównaj kolejną ramkę w logu z sensor.sensmos_lora_119_lora_noise w HA. Każda nowa ramka musi zawierać skończoną wartość lora_noise w dBm. Brak klucza, NaN lub sam stary odczyt w HA oznacza błąd.",
+          "Dla okien 2 i 3 porównaj sensor.sensmos_lora_119_lora_busy_pct i lora_noise z odbiornikiem odniesienia. Wartość lora_busy_pct to procent poprawnych próbek co najmniej 10 dB powyżej lora_noise z poprzedniego okna. Pomiń nadawanie i odbiór ramek. Zapisz obie pary wyników i różnice w dB oraz punktach procentowych. Oczekuj zgodności w granicach niepewności pomiaru.",
+          "Porównaj sensor.sensmos_lora_119_lora_pkt z liczbą zgodnych ramek LoRa odebranych w ciągu 10 min. Gdy lora_pkt > 0, sensor.sensmos_lora_119_lora_rssi ma wskazać moc najsilniejszej ramki w dBm. Przy lora_pkt=0 w ramce może brakować lora_rssi. Encja binary_sensor.sensmos_lora_119_silent ma mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-19-szum. Podaj odbiornik odniesienia, czasy nadań, odczyty lora_noise i lora_busy_pct oraz różnice. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-19-szum-868.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 119.",
+          "Nutze ESPHome 2026.12 mit noise_floor für den SX1262. Stelle ein zweites Board oder einen kalibrierten SDR-Empfänger daneben. Wähle 868,1 MHz und 125 kHz Bandbreite und richte die Antennen gleich aus. Wähle für das zweite Board einen eigenen Wert für sub, etwa 139. Starte an beiden Empfängern drei zeitgleiche Messfenster von je 10 min.",
+          "Bestimme in den ersten 10 min den Wert lora_noise als Median der gültigen RSSI-Messwerte, die im Empfangsmodus jede Sekunde erfasst werden. Markiere die eigene Sendung des Boards im Log. Im ersten Frame kann lora_busy_pct fehlen, weil noch kein vorheriger Referenzwert vorliegt.",
+          "Prüfe nach den ersten beiden eigenen Sendungen jeweils, ob das Radio wieder empfängt. Vergleiche den nächsten Frame im Log mit sensor.sensmos_lora_119_lora_noise in HA. Jeder neue Frame muss für lora_noise einen endlichen Wert in dBm enthalten. Ein fehlender Schlüssel, NaN oder nur ein alter HA-Wert gilt als Fehler.",
+          "Vergleiche für Fenster 2 und 3 sensor.sensmos_lora_119_lora_busy_pct und lora_noise mit der Referenz. Der Wert lora_busy_pct ist der Prozentsatz gültiger Messwerte, die mindestens 10 dB über lora_noise aus dem vorigen Fenster liegen. Lass Sendezeiten und Paketempfang aus. Notiere beide Wertepaare und die Differenzen in dB und Prozentpunkten. Die Werte sollten innerhalb der Messunsicherheit übereinstimmen.",
+          "Vergleiche sensor.sensmos_lora_119_lora_pkt mit der Anzahl passender LoRa-Frames, die in 10 min empfangen wurden. Bei lora_pkt > 0 sollte sensor.sensmos_lora_119_lora_rssi die Stärke des stärksten Frames in dBm anzeigen. Bei lora_pkt=0 darf lora_rssi im Frame fehlen. binary_sensor.sensmos_lora_119_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-19-szum ok oder fail. Gib Referenzempfänger, Sendezeiten, Messwerte für lora_noise und lora_busy_pct sowie die Differenzen an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-19-szum-868.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 119.",
+          "Use ESPHome 2026.12 com noise_floor para o SX1262. Coloque ao lado outra placa ou um receptor SDR calibrado. Ajuste 868,1 MHz, largura de banda de 125 kHz e a mesma orientação das antenas. Use outro sub na segunda placa, por exemplo 139. Sincronize três janelas de 10 min nos dois receptores.",
+          "Use os primeiros 10 min para obter lora_noise, a mediana das amostras válidas de RSSI coletadas a cada 1 s durante a escuta. Marque no log a transmissão da própria placa. O primeiro quadro pode vir sem lora_busy_pct porque ainda não há referência da janela anterior.",
+          "Após cada uma das duas primeiras transmissões, confira se o rádio volta a escutar. Compare o quadro seguinte no log com sensor.sensmos_lora_119_lora_noise no HA. Cada novo quadro deve conter um valor finito de lora_noise em dBm. Chave ausente, NaN ou só um valor antigo no HA indica falha.",
+          "Nas janelas 2 e 3, compare sensor.sensmos_lora_119_lora_busy_pct e lora_noise com a referência. O valor de lora_busy_pct é a porcentagem de amostras válidas pelo menos 10 dB acima de lora_noise da janela anterior. Exclua os períodos de transmissão e recepção de quadros. Anote os dois pares de valores e as diferenças em dB e pontos percentuais. Espere concordância dentro da incerteza de medição.",
+          "Compare sensor.sensmos_lora_119_lora_pkt com o número de quadros LoRa compatíveis recebidos em 10 min. Se lora_pkt > 0, sensor.sensmos_lora_119_lora_rssi deve mostrar a potência do quadro mais forte em dBm. Com lora_pkt=0, o quadro pode vir sem lora_rssi. O estado de binary_sensor.sensmos_lora_119_silent deve ser off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-19-szum. Inclua o receptor de referência, os horários das transmissões, as leituras de lora_noise e lora_busy_pct e as diferenças. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The radio resumes listening after its own frame. The next frame carries a fresh numeric lora_noise. From the second window onward, lora_noise and lora_busy_pct agree with the reference for the same 10 min.",
+        "pl": "Po własnej ramce radio wraca do nasłuchu. Kolejna ramka zawiera nowy liczbowy odczyt lora_noise. Od drugiego okna lora_noise i lora_busy_pct zgadzają się z pomiarem odniesienia z tych samych 10 min.",
+        "de": "Nach dem Senden empfängt das Radio wieder. Der nächste Frame enthält für lora_noise einen neuen Zahlenwert. Ab dem zweiten Fenster stimmen lora_noise und lora_busy_pct mit der Referenz für dieselben 10 min überein.",
+        "pt": "O rádio volta a escutar após a própria transmissão. O quadro seguinte traz uma nova leitura numérica de lora_noise. A partir da segunda janela, lora_noise e lora_busy_pct conferem com a referência dos mesmos 10 min."
+      }
+    },
+    {
+      "id": "czujnik-07-deszcz",
+      "component": "hub",
+      "min_version": "hub-0.2.1-beta1",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 07 · Tipping bucket rain gauge · Contact bounce and restart",
+        "pl": "Czujnik Sensmos 07 · Deszczomierz korytkowy · Odbijanie styków i restart licznika",
+        "de": "Sensmos-Sensor 07 · Kippwaagen-Regenmesser · Kontaktprellen und Neustart",
+        "pt": "Sensor Sensmos 07 · Pluviômetro de báscula · Repique dos contatos e reinicialização"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-07-deszcz.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 107.",
+          "Wire the rain gauge’s reed switch between GPIO5 and GND. Leave the internal pull-up on. Start with the switch open and check that the first 60 s counter reading in the log is zero.",
+          "Simulate one tip. Close the contact for 100 ms, then open it and add several bounces within 20 ms. Leave it open. With the 30 ms debounce filter, the next 60 s reading should show exactly one tip.",
+          "Add four clean tips, each closed for 100 ms and separated by 1 s. Check for a total of five in the log. At 0.2794 mm per tip, the next 10 min frame should show 1.4 mm for rain, rain_1h and rain_24h.",
+          "Compare the frame with sensor.sensmos_lora_107_rain, sensor.sensmos_lora_107_rain_1h and sensor.sensmos_lora_107_rain_24h in HA. All three should read 1.4 and binary_sensor.sensmos_lora_107_silent should be off.",
+          "Restart the board with the contact open. Check for zero tips after 60 s and zero for all three totals in the first 10 min frame. Tip once and check that the next frame and HA show 0.3 mm for each total.",
+          "Report ok or fail on sensmos.com/test under czujnik-07-deszcz. Include the pulse count from the bounce test and the totals before and after restart. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-07-deszcz.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 107.",
+          "Podłącz kontaktron deszczomierza między GPIO5 a GND. Zostaw włączone wewnętrzne podciąganie. Uruchom płytkę przy rozwartym styku i sprawdź, czy pierwszy odczyt licznika w logu po 60 s wynosi zero.",
+          "Zasymuluj jedno przechylenie korytka. Zewrzyj styk na 100 ms, rozewrzyj go i w ciągu 20 ms kilka razy krótko zewrzyj i rozewrzyj. Zostaw styk rozwarty. Przy filtrze drgań styków 30 ms kolejny odczyt po 60 s powinien pokazać dokładnie jeden impuls.",
+          "Dodaj cztery zwarcia po 100 ms bez drgań, w odstępach 1 s. Sprawdź w logu, czy licznik pokazuje pięć impulsów. Przy 0,2794 mm na impuls w kolejnej ramce po 10 min wartości rain, rain_1h i rain_24h powinny wynosić po 1,4 mm.",
+          "Porównaj ramkę z encjami sensor.sensmos_lora_107_rain, sensor.sensmos_lora_107_rain_1h i sensor.sensmos_lora_107_rain_24h w HA. Każda powinna wskazywać 1,4, a binary_sensor.sensmos_lora_107_silent powinien mieć stan off.",
+          "Zrestartuj płytkę przy rozwartym styku. Po 60 s sprawdź, czy licznik wskazuje zero, a po 10 min sprawdź trzy zera w pierwszej ramce. Przechyl korytko raz. W kolejnej ramce i w HA każda suma powinna wynosić 0,3 mm.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-07-deszcz. Podaj liczbę impulsów zliczonych w próbie z drganiami oraz sumy przed restartem i po nim. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-07-deszcz.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 107.",
+          "Schließe den Reedkontakt des Regenmessers zwischen GPIO5 und GND an. Lass den internen Pull-up aktiviert. Starte das Board bei offenem Kontakt. Der erste Zählerstand im Log nach 60 s sollte null sein.",
+          "Simuliere einen Kippvorgang. Schließe den Kontakt für 100 ms, öffne ihn und lasse ihn innerhalb von 20 ms mehrmals prellen. Lass ihn danach offen. Mit 30 ms Entprellzeit sollte der Zähler nach weiteren 60 s genau einen Impuls anzeigen.",
+          "Schließe den Kontakt viermal ohne Prellen für je 100 ms im Abstand von 1 s. Prüfe im Log, ob der Zähler auf fünf steht. Bei 0,2794 mm pro Impuls sollte der nächste 10-Minuten-Frame für rain, rain_1h und rain_24h jeweils 1,4 mm enthalten.",
+          "Vergleiche den Frame mit sensor.sensmos_lora_107_rain, sensor.sensmos_lora_107_rain_1h und sensor.sensmos_lora_107_rain_24h in HA. Alle drei sollten 1,4 anzeigen und binary_sensor.sensmos_lora_107_silent sollte auf off stehen.",
+          "Starte das Board bei offenem Kontakt neu. Prüfe nach 60 s, ob der Zähler auf null steht. Im ersten Frame nach 10 min sollten alle drei Summen null sein. Kippe die Wippe einmal. Im nächsten Frame und in HA sollten alle drei Summen 0,3 mm betragen.",
+          "Melde auf sensmos.com/test unter czujnik-07-deszcz ok oder fail. Nenne den Zählerstand nach dem Prelltest und die Summen vor und nach dem Neustart. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-07-deszcz.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 107.",
+          "Ligue o contato magnético do pluviômetro entre GPIO5 e GND. Mantenha o pull-up interno ativo. Inicie a placa com o contato aberto e confira se a primeira leitura do contador no log após 60 s é zero.",
+          "Simule um basculamento. Feche o contato por 100 ms, abra e faça vários ciclos rápidos de fechamento e abertura em até 20 ms. Deixe o contato aberto. Com o filtro de 30 ms, a próxima leitura após 60 s deve mostrar exatamente um pulso.",
+          "Faça mais quatro fechamentos de 100 ms sem repique, com intervalo de 1 s. Confira no log se o total chegou a cinco pulsos. Com 0,2794 mm por pulso, o próximo quadro de 10 min deve indicar 1,4 mm em rain, rain_1h e rain_24h.",
+          "Compare o quadro com sensor.sensmos_lora_107_rain, sensor.sensmos_lora_107_rain_1h e sensor.sensmos_lora_107_rain_24h no HA. As três leituras devem ser 1,4 e o estado de binary_sensor.sensmos_lora_107_silent deve ser off.",
+          "Reinicie a placa com o contato aberto. Confira se o contador marca zero após 60 s e se os três totais estão zerados no primeiro quadro após 10 min. Acione a báscula uma vez. No próximo quadro e no HA, cada total deve ser de 0,3 mm.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-07-deszcz. Informe a contagem de pulsos no teste com repique e os totais antes e depois da reinicialização. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "One tip with contact bounce counts once. Five tips give 1.4 mm. Restart clears the counter and both rolling totals. One new tip gives 0.3 mm in the frame and HA.",
+        "pl": "Jedno przechylenie z drganiami daje jeden impuls, a pięć przechyleń daje 1,4 mm. Restart zeruje licznik i obie sumy kroczące. Po kolejnym przechyleniu ramka i HA pokazują 0,3 mm.",
+        "de": "Ein Kippvorgang mit Prellen zählt einmal. Fünf Kippvorgänge ergeben 1,4 mm. Der Neustart setzt den Zähler und beide gleitenden Summen zurück. Ein neuer Impuls ergibt 0,3 mm im Frame und in HA.",
+        "pt": "Um basculamento com repique conta uma vez. Cinco basculamentos correspondem a 1,4 mm. A reinicialização zera o contador e os dois acumulados móveis. Um novo pulso dá 0,3 mm no quadro e no HA."
+      }
+    },
+    {
+      "id": "czujnik-08-wiatr",
+      "component": "hub",
+      "min_version": "hub-0.2.1-beta1",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 08 · Wind vane · 16 directions and offset",
+        "pl": "Czujnik Sensmos 08 · Wiatrowskaz · 16 kierunków i korekta kąta",
+        "de": "Sensmos-Sensor 08 · Windfahne · 16 Richtungen und Winkelkorrektur",
+        "pt": "Sensor Sensmos 08 · Indicador de direção do vento · 16 posições e ajuste angular"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-08-wiatr.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 108.",
+          "Connect the vane between GPIO2 and GND with a 10 kΩ pull-up to 3.3 V. Connect the anemometer contact between GPIO6 and GND. Start with dir_offset=0.",
+          "Test all 16 vane resistances in this order (Ω) — 33000, 6570, 8200, 891, 1000, 688, 2200, 1410, 3900, 3140, 16000, 14120, 120000, 42120, 64900, 21880. Hold each position for two readings, 3 s apart. In the vane log, expect 0° through 337.5° in steps of 22.5°. Record any wrong angle or voltage error above 0.15 V.",
+          "Select 64900 Ω and keep the anemometer turning. Hold both conditions for a full 10 min window starting just after a transmission. Expect wind > 0, gust ≥ wind and dir=315 in the next frame. Only samples with positive speed contribute to direction.",
+          "Set dir_offset to 90 in your test copy and reload it. Repeat a full window at 64900 Ω with the anemometer turning. The vane log should still show 315° before correction. The frame should now carry dir=45 because 315° + 90° wraps past 360°.",
+          "Compare both frames with sensor.sensmos_lora_108_wind and sensor.sensmos_lora_108_gust in HA in m/s. Check that sensor.sensmos_lora_108_dir changes from 315 to 45 and binary_sensor.sensmos_lora_108_silent stays off.",
+          "Report ok or fail on sensmos.com/test under czujnik-08-wiatr. Include the number of correct positions out of 16, any mismatched resistances and the two dir readings. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-08-wiatr.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 108.",
+          "Podłącz wiatrowskaz między GPIO2 a GND. Podciągnij GPIO2 do 3,3 V przez rezystor 10 kΩ. Styk anemometru podłącz między GPIO6 a GND. Zacznij od dir_offset=0.",
+          "Sprawdź po kolei 16 rezystancji wiatrowskazu (Ω) — 33000, 6570, 8200, 891, 1000, 688, 2200, 1410, 3900, 3140, 16000, 14120, 120000, 42120, 64900, 21880. W każdej pozycji poczekaj na dwa odczyty w odstępie 3 s. W logu vane kąty powinny rosnąć od 0° do 337,5° co 22,5°. Zapisz każdy błędny kąt i odchyłkę napięcia powyżej 0,15 V.",
+          "Ustaw 64900 Ω i wpraw anemometr w ruch. Utrzymaj te warunki przez pełne 10 min od nadania ramki. W kolejnej ramce sprawdź, czy wind > 0, gust ≥ wind i dir=315. Do obliczenia kierunku liczą się tylko próbki z dodatnią prędkością.",
+          "W swojej kopii testowej ustaw dir_offset na 90 i wgraj ją ponownie. Powtórz pełne okno pomiarowe przy 64900 Ω i obracającym się anemometrze. Log vane nadal powinien pokazywać 315° przed korektą. W ramce oczekuj dir=45, bo 315° + 90° po odjęciu 360° daje 45°.",
+          "Porównaj obie ramki z odczytami sensor.sensmos_lora_108_wind i sensor.sensmos_lora_108_gust w m/s w HA. Sprawdź, czy sensor.sensmos_lora_108_dir zmienia się z 315 na 45, a binary_sensor.sensmos_lora_108_silent pozostaje w stanie off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-08-wiatr. Podaj liczbę poprawnych pozycji na 16, rezystancje z błędnym wynikiem i oba odczyty dir. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-08-wiatr.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 108.",
+          "Schließe die Windfahne zwischen GPIO2 und GND an. Verbinde GPIO2 über einen 10-kΩ-Pull-up mit 3,3 V und den Kontakt des Anemometers mit GPIO6 und GND. Beginne mit dir_offset=0.",
+          "Prüfe alle 16 Widerstände der Windfahne in dieser Reihenfolge (Ω) — 33000, 6570, 8200, 891, 1000, 688, 2200, 1410, 3900, 3140, 16000, 14120, 120000, 42120, 64900, 21880. Warte in jeder Stellung auf zwei Messungen im Abstand von 3 s. Im Log unter vane sollten die Winkel in Schritten von 22,5° von 0° bis 337,5° steigen. Notiere falsche Winkel und Spannungsabweichungen über 0,15 V.",
+          "Stelle 64900 Ω ein und lass das Anemometer durchgehend rotieren. Halte diese Bedingungen ab einer Sendung für volle 10 min ein. Prüfe im nächsten Frame, ob wind > 0, gust ≥ wind und dir=315 gilt. Nur Messungen mit positiver Geschwindigkeit gehen in die Richtung ein.",
+          "Setze dir_offset in deiner Testkopie auf 90 und spiele sie erneut auf. Wiederhole ein ganzes Messfenster bei 64900 Ω und rotierendem Anemometer. Im Log unter vane sollte vor der Korrektur weiter 315° stehen. Im Frame sollte dir=45 stehen, denn 315° + 90° ergibt nach Abzug von 360° genau 45°.",
+          "Vergleiche beide Frames mit den Werten von sensor.sensmos_lora_108_wind und sensor.sensmos_lora_108_gust in HA in m/s. Prüfe, ob sensor.sensmos_lora_108_dir von 315 auf 45 wechselt und binary_sensor.sensmos_lora_108_silent auf off bleibt.",
+          "Melde auf sensmos.com/test unter czujnik-08-wiatr ok oder fail. Gib an, wie viele der 16 Stellungen stimmten, bei welchen Widerständen es Abweichungen gab und welche beiden dir-Werte du abgelesen hast. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-08-wiatr.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 108.",
+          "Ligue o indicador de direção entre GPIO2 e GND, com um resistor de pull-up de 10 kΩ entre GPIO2 e 3,3 V. Ligue o contato do anemômetro entre GPIO6 e GND. Comece com dir_offset=0.",
+          "Teste as 16 resistências do indicador nesta ordem (Ω) — 33000, 6570, 8200, 891, 1000, 688, 2200, 1410, 3900, 3140, 16000, 14120, 120000, 42120, 64900, 21880. Em cada posição, aguarde duas leituras com intervalo de 3 s. No log de vane, os ângulos devem ir de 0° a 337,5° em passos de 22,5°. Anote ângulos incorretos e desvios de tensão acima de 0,15 V.",
+          "Selecione 64900 Ω e mantenha o anemômetro girando. Mantenha essas condições por 10 min completos a partir de uma transmissão. No quadro seguinte, confira se wind > 0, gust ≥ wind e dir=315. Só as amostras com velocidade positiva entram no cálculo da direção.",
+          "Defina dir_offset como 90 na sua cópia de teste e grave-a novamente na placa. Repita uma janela completa com 64900 Ω e o anemômetro girando. O log de vane ainda deve mostrar 315° antes da correção. O quadro deve trazer dir=45, pois 315° + 90° menos 360° dá 45°.",
+          "Compare os dois quadros com as leituras de sensor.sensmos_lora_108_wind e sensor.sensmos_lora_108_gust em m/s no HA. Confira se sensor.sensmos_lora_108_dir passa de 315 para 45 e se binary_sensor.sensmos_lora_108_silent continua em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-08-wiatr. Indique quantas das 16 posições estavam corretas, as resistências com erro e as duas leituras de dir. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The 16 resistances map to 16 angles in 22.5° steps. With the anemometer turning, a +90° offset changes the reported direction from 315° to 45° in the frame and HA.",
+        "pl": "Każdej z 16 rezystancji odpowiada inny kąt co 22,5°. Gdy anemometr się obraca, korekta o +90° zmienia kierunek w ramce i w HA z 315° na 45°.",
+        "de": "Die 16 Widerstände ergeben 16 Winkel in Schritten von 22,5°. Bei rotierendem Anemometer ändert eine Korrektur um +90° die Richtung im Frame und in HA von 315° auf 45°.",
+        "pt": "As 16 resistências correspondem a 16 ângulos em passos de 22,5°. Com o anemômetro girando, o ajuste de +90° muda a direção de 315° para 45° no quadro e no HA."
+      }
+    },
+    {
+      "id": "czujnik-10-poziom-wody",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 10 · Water level · A02YYUW on Vext and UART",
+        "pl": "Czujnik Sensmos 10 · Poziom wody · A02YYUW z zasilaniem Vext i odczytem przez UART",
+        "de": "Sensmos-Sensor 10 · Wasserstand · A02YYUW an Vext und UART",
+        "pt": "Sensor Sensmos 10 · Nível de água · A02YYUW com alimentação por Vext e leitura via UART"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-10-poziom-wody.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 110.",
+          "With power off, connect A02YYUW VCC to Vext, GND to GND and sensor TX to the board’s UART RX on GPIO7 at 9600 baud. Keep mount_cm=200. Aim the sensor straight at a flat target 120 cm away.",
+          "Trace Vext and UART RX at startup. Check that GPIO36 goes low to enable Vext and valid UART readings arrive during the 3 s settling period. The board should calculate the level after 3 s and start sending 200 ms later.",
+          "Use the last seven valid UART distances in mm at each checkpoint. Divide their median by 10 to get cm. At 3 s, expect wl to equal 200 minus that distance. At transmission, check d against the latest median. With a steady 120.0 cm reading, expect wl=80.0 and d=120.0. Record the error against the tape measure.",
+          "Check sensor.sensmos_lora_110_d and sensor.sensmos_lora_110_wl in HA against the frame, and sensor.sensmos_lora_110_v against the battery reading v. Expect binary_sensor.sensmos_lora_110_silent to be off.",
+          "Check that Vext turns off after transmission and the board sleeps for 15 min. Move the target to 100 cm before wake-up. After another 3 s settling period, d should drop by about 20 cm and wl should rise by the same amount in the frame and HA.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_110_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "Report ok or fail on sensmos.com/test under czujnik-10-poziom-wody. Include the Vext timing, time of the first valid UART reading and both pairs of d and wl values. Include the cell readings and ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-10-poziom-wody.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 110.",
+          "Przy wyłączonym zasilaniu podłącz VCC czujnika A02YYUW do Vext, GND do masy, a TX czujnika do wejścia UART RX na GPIO7 płytki. Ustaw 9600 bodów i zostaw mount_cm=200. Skieruj czujnik prostopadle do płaskiej powierzchni oddalonej o 120 cm.",
+          "Zarejestruj przebieg Vext i UART RX przy starcie. Sprawdź, czy niski stan GPIO36 włącza Vext i czy w ciągu 3 s ustalania odczytu pojawiają się poprawne dane z UART. Po 3 s płytka powinna obliczyć poziom, a 200 ms później rozpocząć nadawanie.",
+          "Dla każdego z dwóch momentów oblicz medianę siedmiu ostatnich prawidłowych odległości z UART w mm i podziel ją przez 10, aby uzyskać cm. Po 3 s sprawdź, czy wl to 200 minus ta odległość. W chwili nadania porównaj d z aktualną medianą w cm. Przy stałym odczycie 120,0 cm oczekuj wl=80,0 i d=120,0. Zapisz odchylenie od pomiaru miarką.",
+          "Porównaj sensor.sensmos_lora_110_d i sensor.sensmos_lora_110_wl w HA z ramką, a sensor.sensmos_lora_110_v z odczytem napięcia ogniwa v. Encja binary_sensor.sensmos_lora_110_silent powinna mieć stan off.",
+          "Sprawdź, czy po nadaniu ramki Vext się wyłącza, a płytka zasypia na 15 min. Przed wybudzeniem przesuń powierzchnię na odległość 100 cm. Po kolejnych 3 s ustalania odczytu d powinno zmaleć o około 20 cm, a wl wzrosnąć o tyle samo w ramce i w HA.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_110_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-10-poziom-wody. Podaj czasy włączenia i wyłączenia Vext, czas pierwszego poprawnego odczytu UART oraz obie pary wartości d i wl. Dołącz pomiary ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-10-poziom-wody.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 110.",
+          "Schließe bei ausgeschalteter Versorgung VCC des A02YYUW an Vext, GND an Masse und TX des Sensors an den UART-Eingang RX auf GPIO7 des Boards an. Nutze 9600 Baud und lass mount_cm=200 eingestellt. Richte den Sensor senkrecht auf eine ebene Fläche in 120 cm Entfernung.",
+          "Zeichne beim Start die Signale an Vext und UART RX auf. Prüfe, ob ein niedriger Pegel an GPIO36 Vext einschaltet und während der Einschwingzeit von 3 s gültige UART-Daten eintreffen. Das Board sollte nach 3 s den Pegel berechnen und 200 ms später mit dem Senden beginnen.",
+          "Bilde für beide Zeitpunkte den Median der letzten sieben gültigen UART-Abstände in mm und teile ihn durch 10, um cm zu erhalten. Nach 3 s sollte wl gleich 200 minus diesem Abstand sein. Vergleiche d beim Senden mit dem aktuellen Median in cm. Bei konstanten 120,0 cm sollten wl=80,0 und d=120,0 gelten. Notiere die Abweichung vom Maßbandwert.",
+          "Vergleiche sensor.sensmos_lora_110_d und sensor.sensmos_lora_110_wl in HA mit dem Frame sowie sensor.sensmos_lora_110_v mit der Akkuspannung v. binary_sensor.sensmos_lora_110_silent sollte auf off stehen.",
+          "Prüfe, ob sich Vext nach dem Senden abschaltet und das Board für 15 min in den Tiefschlaf geht. Verschiebe die Fläche vor dem Aufwachen auf 100 cm Abstand. Nach weiteren 3 s Einschwingzeit sollte d im Frame und in HA um etwa 20 cm sinken und wl um denselben Betrag steigen.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_110_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Melde auf sensmos.com/test unter czujnik-10-poziom-wody ok oder fail. Gib die Schaltzeiten von Vext, den Zeitpunkt der ersten gültigen UART-Messung und beide Wertepaare für d und wl an. Gib auch die Zellspannungen und die Einstellung von ADC_Ctrl an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-10-poziom-wody.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 110.",
+          "Com a alimentação desligada, ligue VCC do A02YYUW a Vext, GND ao terra e TX do sensor à entrada UART RX da placa no GPIO7. Use 9600 baud e mantenha mount_cm=200. Aponte o sensor perpendicularmente para uma superfície plana a 120 cm.",
+          "Registre os sinais de Vext e UART RX na partida. Confira se o nível baixo no GPIO36 liga Vext e se chegam dados UART válidos nos 3 s de estabilização. A placa deve calcular o nível após 3 s e começar a transmitir 200 ms depois.",
+          "Para cada um dos dois instantes, calcule a mediana das últimas sete distâncias válidas da UART em mm e divida por 10 para obter cm. Aos 3 s, wl deve ser igual a 200 menos essa distância. Na transmissão, compare d com a mediana mais recente em cm. Com leitura estável de 120,0 cm, espere wl=80,0 e d=120,0. Anote o desvio em relação à trena.",
+          "Compare sensor.sensmos_lora_110_d e sensor.sensmos_lora_110_wl no HA com o quadro e sensor.sensmos_lora_110_v com a tensão da bateria v. O estado de binary_sensor.sensmos_lora_110_silent deve ser off.",
+          "Confira se Vext desliga após a transmissão e a placa entra em sono profundo por 15 min. Antes da próxima ativação, mova a superfície para 100 cm. Após mais 3 s de estabilização, d deve diminuir cerca de 20 cm e wl deve aumentar na mesma medida no quadro e no HA.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_110_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-10-poziom-wody. Informe os horários de ativação e corte de Vext, o instante da primeira leitura UART válida e os dois pares de valores de d e wl. Inclua as tensões da bateria e a configuração de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "With Vext on, the A02YYUW sends data to GPIO7. After 3 s the board subtracts the measured distance in cm from 200 to get the level. HA matches both frames.",
+        "pl": "Przy włączonym Vext czujnik A02YYUW przesyła dane na GPIO7. Po 3 s płytka oblicza poziom, odejmując zmierzoną odległość w cm od 200. Wyniki w HA zgadzają się z obiema ramkami.",
+        "de": "Bei eingeschaltetem Vext liefert der A02YYUW Daten an GPIO7. Nach 3 s zieht das Board den gemessenen Abstand in cm von 200 ab und erhält so den Pegel. Die HA-Werte stimmen mit beiden Frames überein.",
+        "pt": "Com Vext ligado, o A02YYUW envia dados ao GPIO7. Após 3 s, a placa subtrai de 200 a distância medida em cm para obter o nível. As leituras no HA conferem com os dois quadros."
+      }
+    },
+    {
+      "id": "czujnik-12-ds18b20",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 12 · DS18B20 · 1-Wire probe on GPIO4",
+        "pl": "Czujnik Sensmos 12 · DS18B20 · Sonda 1-Wire na GPIO4",
+        "de": "Sensmos-Sensor 12 · DS18B20 · 1-Wire-Fühler an GPIO4",
+        "pt": "Sensor Sensmos 12 · DS18B20 · Sonda 1-Wire no GPIO4"
+      },
+      "steps": {
+        "en": [
+          "Use the ESPHome test file sensmos-12-ds18b20.yaml on a Heltec V3 with an antenna and 5 V USB power. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA), match key to lora_key and keep sub 112.",
+          "With power off, connect one DS18B20 to 3.3 V and GND. Connect DQ to GPIO4 and fit a 4.7 kΩ pull-up between DQ and 3.3 V. Keep place=t_soil and the 12-bit resolution.",
+          "Place the probe and a reference thermometer side by side. Once both are at room temperature, power up the board. Check that the 1-Wire log lists one probe and shows a temperature before the board sends its frame after 1 s. Record any CRC or bus errors.",
+          "Compare t_soil in the frame with the logged temperature in °C rounded to two decimal places. Record the reference reading and the difference. Expect agreement within the instruments’ stated accuracy. A frame with only v fails this check.",
+          "Compare sensor.sensmos_lora_112_t_soil and sensor.sensmos_lora_112_v in HA with t_soil and the battery voltage v in the same frame. Check that binary_sensor.sensmos_lora_112_silent is off.",
+          "During the 10 min deep sleep, move both instruments to a warmer spot and let the readings settle. At the next wake-up, check for a new frame. The temperature in the frame and HA should rise with the reference. Record the second difference.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_112_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In a separate test copy set place=t_frost. Mount the sealed probe 5 cm above grass and keep the electronics dry. Check that the next frame carries t_frost instead of t_soil and that sensor.sensmos_lora_112_t_frost in HA matches it.",
+          "On a clear night, pair readings by time with the nearby BME280 from recipe 01 (sensor.sensmos_lora_101_t). Record both minima and simultaneous differences in °C. Check for fresh readings before, during and after dew and frost. Count missed cycles and CRC errors. The air and grass temperatures can differ.",
+          "Report ok or fail on sensmos.com/test under czujnik-12-ds18b20. Include the probe address, both reference pairs, overnight minima, gaps, bus errors, cell readings and ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną i zasilaniem USB 5 V wgraj testowy plik ESPHome sensmos-12-ds18b20.yaml. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), w key tę samą frazę co w lora_key. Zostaw sub 112.",
+          "Przy wyłączonym zasilaniu podłącz jedną sondę DS18B20 do 3,3 V i GND. Połącz DQ z GPIO4 i wstaw rezystor podciągający 4,7 kΩ między DQ a 3,3 V. Zostaw place=t_soil i rozdzielczość 12 bitów.",
+          "Połóż sondę obok termometru odniesienia. Gdy oba osiągną temperaturę pokojową, włącz płytkę. Sprawdź w logu 1-Wire, czy wykryła jedną sondę i odczytała temperaturę przed wysłaniem ramki po 1 s. Zapisz ewentualne błędy CRC lub magistrali.",
+          "Porównaj t_soil w ramce z temperaturą w °C z logu po zaokrągleniu do dwóch miejsc po przecinku. Zapisz wskazanie termometru i różnicę. Wyniki powinny się zgadzać w granicach dokładności przyrządów. Ramka z samym v oznacza błąd.",
+          "Porównaj sensor.sensmos_lora_112_t_soil i sensor.sensmos_lora_112_v w HA z temperaturą t_soil i napięciem ogniwa v z tej samej ramki. Sprawdź, czy binary_sensor.sensmos_lora_112_silent ma stan off.",
+          "Podczas 10 min głębokiego snu płytki przenieś oba przyrządy w cieplejsze miejsce i poczekaj na ustalenie wskazań. Po wybudzeniu sprawdź nową ramkę. Temperatura w ramce i w HA powinna wzrosnąć wraz ze wskazaniem termometru. Zapisz drugą różnicę.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_112_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "W osobnej kopii testowej ustaw place=t_frost. Zamocuj szczelną sondę 5 cm nad trawą i chroń elektronikę przed wilgocią. Sprawdź, czy kolejna ramka zawiera t_frost zamiast t_soil i czy tę samą wartość pokazuje sensor.sensmos_lora_112_t_frost w HA.",
+          "W pogodną noc zestaw odczyty z tych samych godzin z pobliskim BME280 z przepisu 01 (sensor.sensmos_lora_101_t). Zapisz oba minima i różnice w °C dla par pomiarów. Sprawdź ciągłość odczytów przed rosą i szronem, w ich trakcie i po ustąpieniu. Policz brakujące cykle i błędy CRC. Temperatury na obu wysokościach mogą się różnić.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-12-ds18b20. Podaj adres sondy, obie pary temperatur z termometrem odniesienia, nocne minima, przerwy w odczytach, błędy magistrali, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj też numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze die ESPHome-Testdatei sensmos-12-ds18b20.yaml auf einem Heltec V3 mit Antenne und 5 V über USB. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein. Setze key auf dieselbe Passphrase wie lora_key und belasse sub bei 112.",
+          "Schließe bei ausgeschalteter Versorgung einen DS18B20 an 3,3 V und GND an. Verbinde DQ mit GPIO4 und setze einen 4,7-kΩ-Pull-up zwischen DQ und 3,3 V ein. Lass place=t_soil und die Auflösung von 12 Bit eingestellt.",
+          "Lege den Fühler neben ein Referenzthermometer. Schalte das Board ein, sobald beide Raumtemperatur haben. Prüfe im Log, ob der 1-Wire-Bus einen Fühler erkennt und die Temperatur vor dem Senden nach 1 s vorliegt. Notiere etwaige CRC- oder Busfehler.",
+          "Vergleiche t_soil im Frame mit der auf zwei Nachkommastellen gerundeten Temperatur in °C aus dem Log. Notiere den Referenzwert und die Differenz. Die Werte sollten innerhalb der angegebenen Messgenauigkeit übereinstimmen. Ein Frame mit nur v gilt als Fehler.",
+          "Vergleiche sensor.sensmos_lora_112_t_soil und sensor.sensmos_lora_112_v in HA mit der Temperatur t_soil und der Akkuspannung v aus demselben Frame. Prüfe, ob binary_sensor.sensmos_lora_112_silent auf off steht.",
+          "Bringe beide Messgeräte während der 10 min Tiefschlaf an einen wärmeren Ort und warte, bis sich die Werte stabilisiert haben. Prüfe den neuen Frame nach dem Aufwachen. Die Temperatur im Frame und in HA sollte mit dem Referenzwert steigen. Notiere die zweite Differenz.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_112_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Stelle in einer separaten Testkopie place=t_frost ein. Befestige den abgedichteten Fühler 5 cm über dem Gras und halte die Elektronik trocken. Prüfe, ob der nächste Frame t_frost statt t_soil enthält und sensor.sensmos_lora_112_t_frost in HA denselben Wert anzeigt.",
+          "Vergleiche in einer klaren Nacht zeitgleiche Werte mit dem BME280 aus Rezept 01 in der Nähe (sensor.sensmos_lora_101_t). Notiere beide Minima und die Differenzen der Messpaare in °C. Prüfe die Messfolge vor, während und nach Tau und Reif. Zähle fehlende Zyklen und CRC-Fehler. Die Temperaturen können je nach Höhe abweichen.",
+          "Melde auf sensmos.com/test unter czujnik-12-ds18b20 ok oder fail. Gib die Fühleradresse, beide Messpaare mit Referenzwerten, nächtliche Minima, Messlücken, Busfehler, Zellspannungen und die Einstellung von ADC_Ctrl an. Gib bei einem Fehler auch die Schrittnummer und eine kurze Beschreibung an."
+        ],
+        "pt": [
+          "Use o arquivo de teste ESPHome sensmos-12-ds18b20.yaml na Heltec V3 com antena e alimentação USB de 5 V. Em hub, coloque o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Use em key a mesma frase de lora_key e mantenha sub 112.",
+          "Com a alimentação desligada, ligue uma sonda DS18B20 a 3,3 V e GND. Conecte DQ ao GPIO4 e instale um resistor de pull-up de 4,7 kΩ entre DQ e 3,3 V. Mantenha place=t_soil e a resolução de 12 bits.",
+          "Coloque a sonda ao lado de um termômetro de referência. Quando ambos atingirem a temperatura ambiente, ligue a placa. Confira no log se o barramento 1-Wire detecta uma sonda e se a leitura ocorre antes do envio do quadro após 1 s. Anote eventuais erros de CRC ou de barramento.",
+          "Compare t_soil no quadro com a temperatura em °C do log arredondada para duas casas decimais. Anote a leitura de referência e a diferença. Os valores devem coincidir dentro da precisão especificada dos instrumentos. Um quadro com apenas v indica falha.",
+          "Compare sensor.sensmos_lora_112_t_soil e sensor.sensmos_lora_112_v no HA com a temperatura t_soil e a tensão da bateria v do mesmo quadro. Confira se binary_sensor.sensmos_lora_112_silent está em off.",
+          "Durante os 10 min de sono profundo da placa, leve os dois instrumentos para um local mais quente e aguarde a estabilização das leituras. Confira o novo quadro quando a placa acordar. A temperatura no quadro e no HA deve subir junto com a referência. Anote a segunda diferença.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_112_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "Em outra cópia de teste, defina place=t_frost. Fixe a sonda vedada 5 cm acima da grama e proteja a eletrônica da umidade. Confira se o próximo quadro traz t_frost no lugar de t_soil e se sensor.sensmos_lora_112_t_frost no HA mostra o mesmo valor.",
+          "Em uma noite de céu limpo, compare as leituras do mesmo horário com as do BME280 da receita 01 nas proximidades (sensor.sensmos_lora_101_t). Anote as duas mínimas e as diferenças em °C de cada par. Verifique a continuidade antes, durante e depois do orvalho e da geada. Conte ciclos perdidos e erros de CRC. As temperaturas podem variar com a altura.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-12-ds18b20. Inclua o endereço da sonda, os dois pares de leituras com a referência, as mínimas da noite, lacunas, erros de barramento, tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The board detects one DS18B20 on GPIO4. Each wake cycle produces a fresh t_soil reading before transmission. Both readings agree with the reference within instrument accuracy and reach HA. With place=t_frost the probe keeps reporting through dew and frost.",
+        "pl": "Płytka wykrywa jedną sondę DS18B20 na GPIO4. W każdym cyklu przed nadaniem ramki pojawia się świeży odczyt t_soil. Oba pomiary mieszczą się w granicach dokładności przyrządów i trafiają do HA. Przy place=t_frost sonda przesyła kolejne odczyty także podczas rosy i szronu.",
+        "de": "Das Board erkennt einen DS18B20 an GPIO4. In jedem Zyklus liegt vor dem Senden ein neuer Wert für t_soil vor. Beide Messwerte stimmen innerhalb der Messgenauigkeit mit der Referenz überein und kommen in HA an. Mit place=t_frost liefert der Fühler auch bei Tau und Reif durchgehend Messwerte.",
+        "pt": "A placa detecta uma sonda DS18B20 no GPIO4. Em cada ciclo, há uma nova leitura de t_soil antes da transmissão. As duas leituras conferem com a referência dentro da precisão dos instrumentos e chegam ao HA. Com place=t_frost, a sonda continua enviando leituras durante o orvalho e a geada."
+      }
+    },
+    {
+      "id": "czujnik-03-sgp41",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 03 · SGP41 · VOC and NOx after 12 h and a restart",
+        "pl": "Czujnik Sensmos 03 · SGP41 · VOC i NOx po 12 h i po restarcie",
+        "de": "Sensmos-Sensor 03 · SGP41 · VOC und NOx nach 12 h und einem Neustart",
+        "pt": "Sensor Sensmos 03 · SGP41 · VOC e NOx após 12 h e uma reinicialização"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-03-sgp41.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 103. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "With power off, wire SGP41 SDA to GPIO41 and SCL to GPIO42. Enable VERBOSE logging for sgp4x in the test copy before starting. Check for address 0x59 and a successful self-test.",
+          "Run continuously for 12 h in stable air. Compare the latest 60 s readings with the next 10 min frame. Record both integer indices. Expect VOC around 100 under steady conditions and a numeric NOx index.",
+          "With store_baseline=true, find “Stored VOC baseline” in the log. Allow the flash write to finish, then restart without reflashing. Check “Setting VOC baseline from save” against the stored values. Record both indices again after stabilization.",
+          "Put one thermometer beside the sensor and another outside the enclosure. After temperatures settle, record the inside–outside difference and both indices with the lid open, then closed. Note any rise due to board heat.",
+          "In HA, compare sensor.sensmos_lora_103_voc and sensor.sensmos_lora_103_nox with the same fresh frame. The values should match and binary_sensor.sensmos_lora_103_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-03-sgp41. Include both index pairs, the save and restore log lines and the temperature change. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-03-sgp41.yaml. Zostaw ESP-IDF 5.5.3 i sub 103. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Przy wyłączonym zasilaniu podłącz SDA czujnika SGP41 do GPIO41, a SCL do GPIO42. Przed startem włącz w kopii testowej logowanie VERBOSE dla sgp4x. Sprawdź adres 0x59 i wynik autotestu.",
+          "Pozostaw układ w stałych warunkach na 12 h bez przerw. Porównaj ostatni odczyt z cyklu 60 s z kolejną ramką wysyłaną co 10 min. Zapisz oba indeksy całkowite. Przy stabilnym tle oczekuj VOC około 100 i liczbowego indeksu NOx.",
+          "Przy store_baseline=true znajdź w logu „Stored VOC baseline”. Poczekaj na zapis do pamięci flash i zrestartuj płytkę bez ponownego wgrywania. Sprawdź, czy „Setting VOC baseline from save” pokazuje zapisane wartości. Po stabilizacji ponownie zapisz oba indeksy.",
+          "Umieść jeden termometr obok czujnika, a drugi poza puszką. Po ustaleniu temperatur zapisz różnicę między wnętrzem a otoczeniem i oba indeksy przy otwartej, a następnie zamkniętej puszce. Zanotuj wzrost temperatury od ciepła płytki.",
+          "Porównaj w HA sensor.sensmos_lora_103_voc i sensor.sensmos_lora_103_nox z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_103_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-03-sgp41. Podaj obie pary indeksów, wpisy o zapisie i odtworzeniu oraz zmianę temperatury. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-03-sgp41.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 103 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Verbinde stromlos SDA des SGP41 mit GPIO41 und SCL mit GPIO42. Aktiviere vor dem Start in der Testkopie VERBOSE für sgp4x. Prüfe die Adresse 0x59 und den erfolgreichen Selbsttest.",
+          "Lass den Sensor bei gleichbleibender Luftqualität 12 h durchlaufen. Vergleiche die letzten 60-s-Messwerte mit dem nächsten 10-min-Frame. Notiere beide ganzzahligen Indizes. Bei stabilem Hintergrund sollte VOC um 100 liegen und NOx einen Zahlenwert liefern.",
+          "Suche bei store_baseline=true im Log nach „Stored VOC baseline“. Warte den Schreibvorgang im Flash ab und starte ohne erneutes Flashen neu. Prüfe, ob „Setting VOC baseline from save“ die gespeicherten Werte zeigt. Notiere nach der Stabilisierung beide Indizes erneut.",
+          "Platziere je ein Thermometer am Sensor und außerhalb des Gehäuses. Notiere nach dem Temperaturausgleich die Differenz zwischen innen und außen sowie beide Indizes erst bei offenem, dann bei geschlossenem Deckel. Ermittle die Erwärmung durch das Board.",
+          "Vergleiche in HA sensor.sensmos_lora_103_voc und sensor.sensmos_lora_103_nox mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_103_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-03-sgp41 ok oder fail. Gib beide Wertepaare, die Logzeilen zum Speichern und Laden sowie die Temperaturänderung an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-03-sgp41.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 103. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, ligue SDA do SGP41 ao GPIO41 e SCL ao GPIO42. Antes de iniciar, ative o log VERBOSE para sgp4x na cópia de teste. Confirme o endereço 0x59 e a aprovação no autoteste.",
+          "Mantenha o sensor ligado por 12 h em ar estável. Compare a última leitura do ciclo de 60 s com o próximo quadro de 10 min. Anote os dois índices inteiros. Em condições estáveis, espere VOC em torno de 100 e um valor numérico para NOx.",
+          "Com store_baseline=true, procure “Stored VOC baseline” no log. Aguarde a gravação na memória flash e reinicie sem regravar o programa. Confira se “Setting VOC baseline from save” mostra os valores salvos. Anote os dois índices após a estabilização.",
+          "Coloque um termômetro junto ao sensor e outro fora da caixa. Após a estabilização, registre a diferença entre as temperaturas interna e externa e os índices com a tampa aberta e depois fechada. Anote o aquecimento causado pela placa.",
+          "No HA, compare sensor.sensmos_lora_103_voc e sensor.sensmos_lora_103_nox com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_103_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-03-sgp41. Inclua os dois pares de índices, os registros de gravação e restauração e a variação de temperatura. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "After 12 h both indices reach HA. VOC is near 100 in stable air. A restart restores the saved VOC baseline.",
+        "pl": "Po 12 h oba indeksy trafiają do HA. Przy stałym tle VOC wynosi około 100. Po restarcie wraca zapisany stan odniesienia VOC.",
+        "de": "Nach 12 h kommen beide Indizes in HA an. Bei stabiler Luft liegt VOC um 100. Der Neustart stellt die gespeicherte VOC-Basislinie wieder her.",
+        "pt": "Após 12 h, os dois índices chegam ao HA. Em ar estável, VOC fica perto de 100. A reinicialização recupera a referência de VOC salva."
+      }
+    },
+    {
+      "id": "czujnik-04-halas",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 04 · Noise · I2S microphone and sound level meter",
+        "pl": "Czujnik Sensmos 04 · Hałas · Mikrofon I2S i sonometr",
+        "de": "Sensmos-Sensor 04 · Schallpegel · I2S-Mikrofon und Schallpegelmesser",
+        "pt": "Sensor Sensmos 04 · Ruído · Microfone I2S e decibelímetro"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-04-halas.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 104. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Power off and connect the I2S microphone for the left channel. Wire LRCLK to GPIO5, BCLK to GPIO6 and data to GPIO7. Check the log for 32-bit I2S at 16 kHz and one finite sound_level RMS reading per second.",
+          "Place the microphone beside a sound level meter. With steady sound, set mic_offset in the test copy to the meter reading in dB minus rms_dbfs. Repeat at a second level and note the residual error in dB.",
+          "Estimate the noise floor in a quiet enclosure for 10 min. Record the meter reading too. In the next 10 min add a brief sound. Check that noise is the energy average of the corrected levels and noise_max the highest 1 s level, both to 0.1 dB.",
+          "With I2S running, sample CPU usage with an ESP-IDF profiler over three full 10 min intervals. Record mean and peak load, audio overruns and resets. Match each transmission time to a Hub reception. Expect three of three frames.",
+          "In HA, compare sensor.sensmos_lora_104_noise and sensor.sensmos_lora_104_noise_max with the same fresh frame. The values should match and binary_sensor.sensmos_lora_104_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-04-halas. Include mic_offset, error, noise floor, CPU usage and frame counts. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-04-halas.yaml. Zostaw ESP-IDF 5.5.3 i sub 104. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Wyłącz zasilanie i podłącz mikrofon I2S na lewym kanale. Połącz LRCLK z GPIO5, BCLK z GPIO6, a dane z GPIO7. Sprawdź w logu 32-bitowy tryb I2S przy 16 kHz i jeden poprawny odczyt RMS z sound_level na sekundę.",
+          "Umieść mikrofon obok sonometru. Przy stałym dźwięku ustaw w kopii testowej mic_offset na wskazanie sonometru w dB minus rms_dbfs. Powtórz przy innym poziomie i zapisz pozostały błąd w dB.",
+          "Przez 10 min oszacuj szum własny w wyciszonej komorze. Zapisz też odczyt sonometru. W kolejnych 10 min dodaj krótki dźwięk. Sprawdź, czy noise to średnia energetyczna skorygowanych poziomów, a noise_max to najwyższy poziom z 1 s, oba z dokładnością zapisu do 0,1 dB.",
+          "Przy aktywnym I2S zmierz obciążenie CPU profilerem ESP-IDF przez trzy pełne okresy po 10 min. Zapisz średnią, maksimum, przepełnienia bufora audio i restarty. Porównaj czasy nadań i odbiorów w Hubie. Oczekuj trzech ramek na trzy.",
+          "Porównaj w HA sensor.sensmos_lora_104_noise i sensor.sensmos_lora_104_noise_max z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_104_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-04-halas. Podaj mic_offset, błąd, szum własny, obciążenie CPU i liczby ramek. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-04-halas.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 104 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schließe bei ausgeschalteter Versorgung das I2S-Mikrofon für den linken Kanal an. Verbinde LRCLK mit GPIO5, BCLK mit GPIO6 und Daten mit GPIO7. Prüfe im Log I2S mit 32 Bit bei 16 kHz und einen gültigen RMS-Wert von sound_level pro Sekunde.",
+          "Lege das Mikrofon neben einen Schallpegelmesser. Setze in der Testkopie bei konstantem Schall mic_offset auf den Messwert in dB minus rms_dbfs. Wiederhole die Messung bei einem zweiten Pegel und notiere die Restabweichung in dB.",
+          "Schätze über 10 min in einer schallgedämmten Box das Eigenrauschen ab. Notiere auch den Referenzpegel. Erzeuge in den nächsten 10 min ein kurzes Geräusch. Prüfe noise als energetischen Mittelwert der korrigierten Pegel und noise_max als höchsten Sekundenpegel, jeweils auf 0,1 dB gerundet.",
+          "Miss bei aktivem I2S die CPU-Auslastung mit einem ESP-IDF-Profiler über drei volle Intervalle von je 10 min. Notiere Mittelwert, Spitze, Audiopufferüberläufe und Neustarts. Vergleiche Sendezeiten und Empfang am Hub. Erwarte drei von drei Frames.",
+          "Vergleiche in HA sensor.sensmos_lora_104_noise und sensor.sensmos_lora_104_noise_max mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_104_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-04-halas ok oder fail. Gib mic_offset, Abweichung, Eigenrauschen, CPU-Auslastung und Framezahlen an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-04-halas.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 104. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, conecte o microfone I2S no canal esquerdo. Ligue LRCLK ao GPIO5, BCLK ao GPIO6 e dados ao GPIO7. Confira no log I2S de 32 bits a 16 kHz e uma leitura RMS válida de sound_level por segundo.",
+          "Coloque o microfone ao lado de um decibelímetro. Com som constante, ajuste mic_offset na cópia de teste para a leitura do aparelho em dB menos rms_dbfs. Repita em outro nível e anote o erro residual em dB.",
+          "Estime o ruído próprio em uma caixa com isolamento acústico por 10 min. Anote também a leitura do decibelímetro. Nos 10 min seguintes, produza um som breve. Confira se noise é a média energética dos níveis corrigidos e noise_max o maior nível de 1 s, ambos arredondados a 0,1 dB.",
+          "Com I2S ativo, meça o uso da CPU com um profiler do ESP-IDF por três intervalos completos de 10 min. Anote a média, o pico, os estouros do buffer de áudio e as reinicializações. Compare os horários de transmissão e recepção no Hub. Espere três de três quadros.",
+          "No HA, compare sensor.sensmos_lora_104_noise e sensor.sensmos_lora_104_noise_max com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_104_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-04-halas. Inclua mic_offset, erro, ruído próprio, uso da CPU e contagens de quadros. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The corrected level follows the meter. Each 10 min frame has noise_max ≥ noise. Audio capture continues without resets or missing frames.",
+        "pl": "Skorygowany poziom zmienia się zgodnie z sonometrem. W każdej ramce z 10 min noise_max ≥ noise. Pomiar trwa bez restartów i utraty ramek.",
+        "de": "Der korrigierte Pegel folgt dem Messgerät. In jedem 10-min-Frame gilt noise_max ≥ noise. Die Messung läuft ohne Neustarts oder Frameverluste.",
+        "pt": "O nível corrigido acompanha o decibelímetro. Em cada quadro de 10 min, noise_max ≥ noise. A medição continua sem reinicializações nem perda de quadros."
+      }
+    },
+    {
+      "id": "czujnik-05-jasnosc-nieba",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 05 · Night sky brightness · TSL2591",
+        "pl": "Czujnik Sensmos 05 · Jasność nocnego nieba · TSL2591",
+        "de": "Sensmos-Sensor 05 · Nachthimmelshelligkeit · TSL2591",
+        "pt": "Sensor Sensmos 05 · Brilho do céu noturno · TSL2591"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-05-jasnosc-nieba.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 105. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "With power off, connect the TSL2591 to Vext, SDA to GPIO41 and SCL to GPIO42. Check that Vext turns on before I2C and the sensor responds at 0x29. Keep gain=max and 600 ms integration.",
+          "On a moonless night, aim at the zenith away from lamps. Time three wake cycles separately from the tsl update to “Calc lux” in the log. Check for lux > 0 within 1.5 s, before sqm is calculated. Record the unrounded lux values.",
+          "For 0 < lux < 1, check sqm = sqm_zero − 2.5 × log10(lux) in mag/arcsec², rounded to two decimals. Start with sqm_zero=13.83. Compare with a sky meter aimed at the same spot if available. Record the offset.",
+          "In HA, compare sensor.sensmos_lora_105_sqm and sensor.sensmos_lora_105_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_105_silent should be off.",
+          "At the next wake-up after 10 min of sleep, use diffuse light to reach lux ≥ 1. Check the new frame itself. It should contain v and omit sqm. An older HA value does not count as a new measurement.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_105_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "Report ok or fail on sensmos.com/test under czujnik-05-jasnosc-nieba. Include times, lux, sqm, sqm_zero, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-05-jasnosc-nieba.yaml. Zostaw ESP-IDF 5.5.3 i sub 105. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Przy wyłączonym zasilaniu podłącz TSL2591 do Vext, SDA do GPIO41, a SCL do GPIO42. Sprawdź, czy Vext włącza się przed I2C i czujnik odpowiada pod 0x29. Zostaw gain=max i czas całkowania 600 ms.",
+          "W bezksiężycową noc skieruj czujnik na zenit z dala od lamp. Przy trzech wybudzeniach zmierz czas od wywołania aktualizacji tsl do „Calc lux” w logu. Sprawdź, czy lux > 0 w ciągu 1,5 s, przed obliczeniem sqm. Zapisz wartości lux bez dodatkowego zaokrąglania.",
+          "Dla 0 < lux < 1 sprawdź sqm = sqm_zero − 2,5 × log10(lux) w mag/arcsec² po zaokrągleniu do dwóch miejsc. Zacznij od sqm_zero=13.83. Jeśli masz miernik jasności nieba, skieruj go w ten sam punkt i zapisz różnicę.",
+          "Porównaj w HA sensor.sensmos_lora_105_sqm i sensor.sensmos_lora_105_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_105_silent powinna mieć stan off.",
+          "Przy kolejnym wybudzeniu po 10 min snu oświetl czujnik rozproszonym światłem tak, aby lux ≥ 1. Sprawdź treść nowej ramki. Powinna zawierać v bez sqm. Wcześniejszy stan w HA nie jest nowym pomiarem.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_105_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-05-jasnosc-nieba. Podaj czasy odczytów, lux, sqm, sqm_zero, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-05-jasnosc-nieba.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 105 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schließe stromlos den TSL2591 an Vext, SDA an GPIO41 und SCL an GPIO42 an. Prüfe, ob Vext vor I2C einschaltet und der Sensor unter 0x29 antwortet. Behalte gain=max und 600 ms Integrationszeit bei.",
+          "Richte den Sensor in einer mondlosen Nacht fern von Lampen auf den Zenit. Miss bei drei Starts jeweils die Zeit vom Aufruf des tsl-Updates bis „Calc lux“ im Log. Prüfe, ob vor der Berechnung von sqm innerhalb von 1,5 s lux > 0 vorliegt. Notiere lux ungerundet.",
+          "Prüfe für 0 < lux < 1 die Formel sqm = sqm_zero − 2,5 × log10(lux) in mag/arcsec², auf zwei Stellen gerundet. Beginne mit sqm_zero=13.83. Vergleiche nach Möglichkeit mit einem auf dieselbe Stelle gerichteten Himmelshelligkeitsmesser und notiere die Abweichung.",
+          "Vergleiche in HA sensor.sensmos_lora_105_sqm und sensor.sensmos_lora_105_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_105_silent sollte auf off stehen.",
+          "Erhöhe beim nächsten Aufwachen nach 10 min Tiefschlaf mit diffusem Licht den Wert auf lux ≥ 1. Prüfe den neuen Frame selbst. Er sollte v enthalten und sqm auslassen. Ein alter HA-Wert zählt nicht als neue Messung.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_105_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Melde auf sensmos.com/test unter czujnik-05-jasnosc-nieba ok oder fail. Gib Zeiten, lux, sqm und sqm_zero, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-05-jasnosc-nieba.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 105. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, ligue o TSL2591 a Vext, SDA ao GPIO41 e SCL ao GPIO42. Confirme que Vext liga antes do I2C e o sensor responde em 0x29. Mantenha gain=max e integração de 600 ms.",
+          "Em uma noite sem lua, aponte o sensor para o zênite longe de lâmpadas. Em três ativações, meça o tempo entre a atualização de tsl e “Calc lux” no log. Verifique se lux > 0 em até 1,5 s, antes do cálculo de sqm. Anote os valores de lux sem arredondar.",
+          "Para 0 < lux < 1, confira sqm = sqm_zero − 2,5 × log10(lux) em mag/arcsec², com duas casas decimais. Comece com sqm_zero=13.83. Se tiver um medidor de brilho do céu, aponte para o mesmo ponto e anote a diferença.",
+          "No HA, compare sensor.sensmos_lora_105_sqm e sensor.sensmos_lora_105_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_105_silent deve estar em off.",
+          "Ao despertar após 10 min de sono, use luz difusa para obter lux ≥ 1. Confira o novo quadro. Ele deve conter v e omitir sqm. Um valor antigo no HA não conta como nova medição.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_105_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-05-jasnosc-nieba. Inclua os tempos, lux, sqm e sqm_zero, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The dark-sky reading is ready within 1.5 s. For 0 < lux < 1 the frame and HA match the formula. Outside that range the frame omits sqm.",
+        "pl": "Odczyt ciemnego nieba jest gotowy w 1,5 s. Dla 0 < lux < 1 ramka i HA zgadzają się ze wzorem. Poza tym zakresem ramka pomija sqm.",
+        "de": "Der Messwert für den dunklen Himmel liegt binnen 1,5 s vor. Für 0 < lux < 1 entsprechen Frame und HA der Formel. Außerhalb dieses Bereichs fehlt sqm im Frame.",
+        "pt": "A leitura do céu escuro fica pronta em até 1,5 s. Para 0 < lux < 1, o quadro e o HA conferem com a fórmula. Fora dessa faixa, o quadro omite sqm."
+      }
+    },
+    {
+      "id": "czujnik-06-uv",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 06 · UV index · LTR390 behind PTFE",
+        "pl": "Czujnik Sensmos 06 · Indeks UV · LTR390 za osłoną z PTFE",
+        "de": "Sensmos-Sensor 06 · UV-Index · LTR390 hinter PTFE",
+        "pt": "Sensor Sensmos 06 · Índice UV · LTR390 com proteção de PTFE"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-06-uv.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 106. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "With power off, connect the LTR390 to Vext, SDA to GPIO41 and SCL to GPIO42. Check for I2C address 0x53, gain X18 and 20-bit resolution. Start with window=1.0.",
+          "Time three 20-bit conversions from the ltr update to the first valid uvi in the log. Check that each finishes within 1 s before transmission. Count frames with only v as missed UV readings.",
+          "At local noon place the sensor level in the open. Compare uvi with the forecast for the same place and hour. Record both values, the difference and cloud cover. Use the forecast as a rough reference.",
+          "Under steady light measure without and with the PTFE cover. For positive readings set window in the test copy to uncovered uvi divided by covered uvi. Repeat with PTFE and check whether the corrected value moves closer to the uncovered reading. Record the residual difference.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_106_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In HA, compare sensor.sensmos_lora_106_uvi and sensor.sensmos_lora_106_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_106_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-06-uv. Include conversion times, noon comparison, PTFE readings, window, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-06-uv.yaml. Zostaw ESP-IDF 5.5.3 i sub 106. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Przy wyłączonym zasilaniu podłącz LTR390 do Vext, SDA do GPIO41, a SCL do GPIO42. Sprawdź adres I2C 0x53, wzmocnienie X18 i rozdzielczość 20 bitów. Zacznij od window=1.0.",
+          "Zmierz czas trzech konwersji 20-bitowych od aktualizacji ltr do pierwszego poprawnego uvi w logu. Sprawdź, czy każda kończy się w ciągu 1 s przed nadaniem. Ramki z samym v policz jako brak odczytu UV.",
+          "W lokalne południe ustaw czujnik poziomo na otwartej przestrzeni. Porównaj uvi z prognozą dla tego miejsca i godziny. Zapisz oba wyniki, różnicę i zachmurzenie. Prognozę traktuj orientacyjnie.",
+          "Przy stałym oświetleniu zmierz uvi bez osłony i z osłoną PTFE. Dla dodatnich odczytów ustaw w kopii testowej window na iloraz uvi bez osłony i uvi z osłoną. Powtórz z PTFE i sprawdź, czy wynik po korekcie zbliża się do odczytu bez osłony. Zapisz pozostałą różnicę.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_106_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Porównaj w HA sensor.sensmos_lora_106_uvi i sensor.sensmos_lora_106_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_106_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-06-uv. Podaj czasy konwersji, porównanie w południe, wyniki próby z PTFE, współczynnik window, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-06-uv.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 106 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schließe stromlos den LTR390 an Vext, SDA an GPIO41 und SCL an GPIO42 an. Prüfe I2C-Adresse 0x53, Verstärkung X18 und 20 Bit Auflösung. Starte mit window=1.0.",
+          "Miss bei drei 20-Bit-Messungen die Zeit vom ltr-Update bis zum ersten gültigen uvi im Log. Jede Messung sollte vor dem Senden innerhalb von 1 s fertig sein. Zähle Frames mit nur v als fehlende UV-Messungen.",
+          "Lege den Sensor zur örtlichen Mittagszeit waagerecht unter freien Himmel. Vergleiche uvi mit der Vorhersage für Ort und Stunde. Notiere beide Werte, Differenz und Bewölkung. Die Vorhersage dient zur Orientierung.",
+          "Miss bei gleichbleibendem Licht ohne und mit PTFE-Abdeckung. Setze bei positiven Werten window in der Testkopie auf uvi ohne Abdeckung geteilt durch uvi mit Abdeckung. Wiederhole mit PTFE und prüfe, ob der korrigierte Wert dem offenen Messwert näherkommt. Notiere die Restabweichung.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_106_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Vergleiche in HA sensor.sensmos_lora_106_uvi und sensor.sensmos_lora_106_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_106_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-06-uv ok oder fail. Gib Messzeiten, Mittagsvergleich, PTFE-Messwerte und window, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-06-uv.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 106. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, ligue o LTR390 a Vext, SDA ao GPIO41 e SCL ao GPIO42. Confira o endereço I2C 0x53, o ganho X18 e a resolução de 20 bits. Comece com window=1.0.",
+          "Cronometre três conversões de 20 bits da atualização de ltr até o primeiro uvi válido no log. Confira se cada uma termina em até 1 s antes da transmissão. Conte quadros só com v como leituras de UV ausentes.",
+          "Ao meio-dia local, posicione o sensor na horizontal a céu aberto. Compare uvi com a previsão para o mesmo local e horário. Anote os dois valores, a diferença e a nebulosidade. Use a previsão como referência aproximada.",
+          "Sob luz estável, meça sem e com a proteção de PTFE. Para leituras positivas, defina window na cópia de teste como uvi sem proteção dividido por uvi com proteção. Repita com PTFE e verifique se a correção aproxima a leitura do valor sem proteção. Anote a diferença restante.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_106_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "No HA, compare sensor.sensmos_lora_106_uvi e sensor.sensmos_lora_106_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_106_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-06-uv. Inclua os tempos de conversão, a comparação ao meio-dia, as leituras com PTFE e window, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "Each 20-bit reading arrives within 1 s. The PTFE correction compensates for attenuation. HA matches uvi in the frame to one decimal place.",
+        "pl": "Każdy odczyt 20-bitowy jest gotowy w 1 s. Korekta window kompensuje tłumienie PTFE. HA pokazuje uvi zgodne z ramką do jednego miejsca po przecinku.",
+        "de": "Jede 20-Bit-Messung ist binnen 1 s fertig. Die PTFE-Korrektur gleicht die Dämpfung aus. HA zeigt uvi wie im Frame auf eine Nachkommastelle an.",
+        "pt": "Cada leitura de 20 bits fica pronta em até 1 s. A correção compensa a atenuação do PTFE. O HA mostra o mesmo uvi do quadro com uma casa decimal."
+      }
+    },
+    {
+      "id": "czujnik-11-gleba",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta6",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 11 · Soil moisture · Probe calibration and settling time",
+        "pl": "Czujnik Sensmos 11 · Wilgotność gleby · Kalibracja sond i czas ustalania",
+        "de": "Sensmos-Sensor 11 · Bodenfeuchte · Kalibrierung und Einschwingzeit der Sonden",
+        "pt": "Sensor Sensmos 11 · Umidade do solo · Calibração e estabilização das sondas"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-11-gleba.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 111. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Label 2–3 probes. With power off, connect one at a time to Vext and GND, with analog output on GPIO2. Check that the board takes 16 ADC samples 1 s after Vext turns on.",
+          "For each probe, record soil_v to 0.001 V in air, in dry soil and in the same soil after wetting. Keep insertion depth constant and electronics dry. Compare the spread between probes. Expect lower voltage in wet than in dry soil.",
+          "Repeat three times without moving the probe. In a separate test copy extend the delay before soil_v from 1 s to 3 s. Compare the shift with the spread of repeated readings. A consistent shift beyond that spread indicates that 1 s is too short.",
+          "Check the default calibration. At v_dry=2.40 expect soil=0%, at v_wet=1.10 expect 100% and at 1.75 V expect 50%. Values outside the range should stop at 0% or 100%.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_111_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In HA, compare sensor.sensmos_lora_111_soil, sensor.sensmos_lora_111_soil_v and sensor.sensmos_lora_111_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_111_silent should be off. Check that HA shows % for sensor.sensmos_lora_111_soil.",
+          "Report ok or fail on sensmos.com/test under czujnik-11-gleba. Include the three voltages per probe, repeatability, settling time, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-11-gleba.yaml. Zostaw ESP-IDF 5.5.3 i sub 111. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Oznacz 2–3 sondy. Przy wyłączonym zasilaniu podłączaj po jednej do Vext i GND, z wyjściem analogowym na GPIO2. Sprawdź, czy 1 s po włączeniu Vext płytka pobiera 16 próbek ADC.",
+          "Dla każdej sondy zapisz soil_v do 0,001 V w powietrzu, w suchej glebie i w tej samej glebie po zwilżeniu. Zachowaj głębokość i chroń elektronikę przed wodą. Porównaj rozrzut między sondami. W mokrej glebie napięcie powinno być niższe niż w suchej.",
+          "Powtórz pomiar trzy razy bez poruszania sondą. W osobnej kopii testowej wydłuż czas przed odczytem soil_v z 1 s do 3 s. Porównaj zmianę z rozrzutem powtórzeń. Stałe przesunięcie większe od rozrzutu wskazuje, że 1 s nie wystarcza.",
+          "Sprawdź domyślną kalibrację. Dla v_dry=2.40 oczekuj soil=0%, dla v_wet=1.10 wyniku 100%, a dla 1,75 V wyniku 50%. Poza zakresem wynik powinien pozostać na granicy 0% lub 100%.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_111_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Porównaj w HA sensor.sensmos_lora_111_soil, sensor.sensmos_lora_111_soil_v i sensor.sensmos_lora_111_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_111_silent powinna mieć stan off. Sprawdź, czy jednostką sensor.sensmos_lora_111_soil jest %.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-11-gleba. Podaj trzy napięcia każdej sondy, rozrzut, czas ustalania, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-11-gleba.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 111 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Kennzeichne 2–3 Sonden. Schließe bei abgeschalteter Versorgung jeweils eine an Vext und GND an, den Analogausgang an GPIO2. Prüfe, ob das Board 1 s nach Einschalten von Vext 16 ADC-Messwerte erfasst.",
+          "Notiere für jede Sonde soil_v auf 0,001 V genau in Luft, in trockener und in derselben angefeuchteten Erde. Halte die Tiefe konstant und die Elektronik trocken. Vergleiche die Streuung der Sonden. In feuchter Erde sollte die Spannung sinken.",
+          "Wiederhole die Messung dreimal ohne die Sonde zu bewegen. Verlängere in einer separaten Testkopie die Wartezeit vor soil_v von 1 s auf 3 s. Übersteigt eine systematische Verschiebung die Streuung der Wiederholungen, reicht 1 s nicht aus.",
+          "Prüfe die Standardkalibrierung. Bei v_dry=2.40 gilt soil=0%, bei v_wet=1.10 sind es 100% und bei 1,75 V 50%. Außerhalb des Bereichs bleibt der Wert bei 0% oder 100%.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_111_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Vergleiche in HA sensor.sensmos_lora_111_soil, sensor.sensmos_lora_111_soil_v und sensor.sensmos_lora_111_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_111_silent sollte auf off stehen. Prüfe, ob HA für sensor.sensmos_lora_111_soil die Einheit % anzeigt.",
+          "Melde auf sensmos.com/test unter czujnik-11-gleba ok oder fail. Gib die drei Spannungen je Sonde, die Streuung und die Einschwingzeit, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-11-gleba.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 111. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Identifique 2–3 sondas. Com a placa desligada, ligue uma por vez a Vext e GND, com a saída analógica no GPIO2. Verifique se a placa coleta 16 amostras do ADC 1 s após ligar Vext.",
+          "Para cada sonda, anote soil_v em volts com três casas decimais no ar, no solo seco e no mesmo solo após umedecê-lo. Mantenha a profundidade e proteja a eletrônica da água. Compare a dispersão entre sondas. A tensão deve cair no solo úmido.",
+          "Repita três vezes sem mover a sonda. Em outra cópia de teste, aumente a espera antes de soil_v de 1 s para 3 s. Compare a mudança com a dispersão das repetições. Um desvio sistemático maior que a dispersão indica que 1 s é insuficiente.",
+          "Verifique a calibração padrão. Para v_dry=2.40 espere soil=0%, para v_wet=1.10 espere 100% e para 1,75 V espere 50%. Fora da faixa, o valor deve ficar limitado a 0% ou 100%.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_111_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "No HA, compare sensor.sensmos_lora_111_soil, sensor.sensmos_lora_111_soil_v e sensor.sensmos_lora_111_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_111_silent deve estar em off. Confira se a unidade de sensor.sensmos_lora_111_soil é %.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-11-gleba. Inclua as três tensões por sonda, a dispersão e o tempo de estabilização, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The 1 s reading agrees with the settled value within the repeat spread. Wetting lowers soil_v and raises soil within 0–100%. HA matches the frame.",
+        "pl": "Po 1 s odczyt mieści się w rozrzucie ustalonych pomiarów. Zwilżenie obniża soil_v i zwiększa soil w zakresie 0–100%. HA zgadza się z ramką.",
+        "de": "Der Wert nach 1 s liegt innerhalb der Streuung der stabilen Messungen. Feuchtigkeit senkt soil_v und erhöht soil im Bereich 0–100%. HA stimmt mit dem Frame überein.",
+        "pt": "A leitura após 1 s fica dentro da dispersão dos valores estáveis. Ao umedecer o solo, soil_v diminui e soil aumenta na faixa de 0–100%. O HA confere com o quadro."
+      }
+    },
+    {
+      "id": "czujnik-13-gamma",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 13 · Gamma background · J305 and M4011 pulse counts",
+        "pl": "Czujnik Sensmos 13 · Tło gamma · Zliczanie impulsów J305 i M4011",
+        "de": "Sensmos-Sensor 13 · Gamma-Hintergrund · Impulszählung mit J305 und M4011",
+        "pt": "Sensor Sensmos 13 · Radiação gama de fundo · Contagem de pulsos com J305 e M4011"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-13-gamma.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 113. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Use natural background only. With power off, connect the module’s active-low logic pulse output via a Schottky diode to GPIO5 with pull-up and common ground. Check for 3.3 V logic at the pin. Leave the high-voltage section enclosed.",
+          "For three complete 60 s intervals, count buzzer clicks and falling edges at GPIO5. Compare both counts with the increase in counts in the log over the same intervals. Expect one increment per click.",
+          "Compare a full 10 min window on a battery supply with another on a USB adapter at the same location. Count extra edges without clicks separately for each supply. A change in background CPM alone does not establish interference.",
+          "Record background CPM separately for each tube tested (J305 or M4011). Between consecutive 10 min reports check cpm = change in counts / 10 and usvh = cpm × 0.00812 rounded to three decimals. This checks the configured conversion only.",
+          "In HA, compare sensor.sensmos_lora_113_cpm and sensor.sensmos_lora_113_usvh with the same fresh frame. The values should match and binary_sensor.sensmos_lora_113_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-13-gamma. Include tube type, background CPM, clicks and unmatched pulses by supply. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-13-gamma.yaml. Zostaw ESP-IDF 5.5.3 i sub 113. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Użyj tylko naturalnego tła. Przy wyłączonym zasilaniu połącz aktywne stanem niskim wyjście logiczne impulsów modułu przez diodę Schottky’ego z GPIO5 z podciąganiem. Połącz masy. Sprawdź poziomy logiczne 3,3 V na wejściu. Część wysokiego napięcia zostaw w zamkniętej obudowie.",
+          "Przez trzy pełne okresy po 60 s licz kliknięcia brzęczyka i zbocza opadające na GPIO5. Porównaj obie liczby z przyrostem licznika counts w logu za te same okresy. Oczekuj jednego zliczenia na kliknięcie.",
+          "W tym samym miejscu porównaj pełne okno 10 min na zasilaniu bateryjnym z kolejnym na zasilaczu USB. Dla każdego źródła policz dodatkowe zbocza bez kliknięć. Sama zmiana CPM tła nie dowodzi zakłóceń.",
+          "Zapisz CPM tła osobno dla każdej badanej tuby (J305 lub M4011). Między kolejnymi raportami co 10 min sprawdź cpm = przyrost counts / 10 oraz usvh = cpm × 0,00812 zaokrąglone do trzech miejsc. To sprawdzenie samego przelicznika z przepisu.",
+          "Porównaj w HA sensor.sensmos_lora_113_cpm i sensor.sensmos_lora_113_usvh z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_113_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-13-gamma. Podaj typ tuby, CPM tła, liczbę kliknięć i nadmiarowych impulsów dla obu źródeł zasilania. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-13-gamma.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 113 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Nutze nur natürliche Hintergrundstrahlung. Verbinde stromlos den aktiv niedrigen Logikausgang des Moduls über eine Schottky-Diode mit GPIO5 mit Pull-up und verbinde die Massen. Prüfe den 3,3-V-Logikpegel am Eingang. Lass den Hochspannungsteil geschlossen.",
+          "Zähle über drei volle Intervalle von je 60 s die Klicks des Summers und die fallenden Flanken an GPIO5. Vergleiche beide Zahlen mit dem Zuwachs von counts im Log im selben Zeitraum. Pro Klick sollte der Zähler um eins steigen.",
+          "Vergleiche am selben Ort je ein volles 10-min-Fenster mit Batterie und mit USB-Netzteil. Zähle für jede Versorgung zusätzliche Flanken ohne Klick. Eine Änderung der Hintergrund-CPM allein belegt keine Störung.",
+          "Notiere die Hintergrund-CPM getrennt für jedes getestete Zählrohr (J305 oder M4011). Prüfe zwischen zwei 10-min-Berichten cpm = Zuwachs von counts / 10 und usvh = cpm × 0,00812 auf drei Nachkommastellen. Damit prüfst du nur den eingestellten Umrechnungsfaktor.",
+          "Vergleiche in HA sensor.sensmos_lora_113_cpm und sensor.sensmos_lora_113_usvh mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_113_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-13-gamma ok oder fail. Gib Zählrohrtyp, Hintergrund-CPM, Klicks und zusätzliche Impulse je Versorgung an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-13-gamma.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 113. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Use apenas a radiação natural de fundo. Com a alimentação desligada, ligue a saída lógica de pulsos ativa em nível baixo do módulo ao GPIO5 com pull-up por um diodo Schottky. Una os terras. Confira a lógica de 3,3 V na entrada. Mantenha a parte de alta tensão fechada.",
+          "Em três intervalos completos de 60 s, conte os cliques do buzzer e as bordas de descida no GPIO5. Compare as duas contagens com o aumento de counts no log nos mesmos intervalos. Espere um incremento por clique.",
+          "No mesmo local, compare uma janela completa de 10 min com bateria e outra com uma fonte USB. Conte as bordas extras sem clique em cada caso. Uma mudança apenas nos CPM de fundo não comprova interferência.",
+          "Registre os CPM de fundo por tubo testado (J305 ou M4011). Entre dois relatórios consecutivos de 10 min, confira cpm = aumento de counts / 10 e usvh = cpm × 0,00812 com três casas decimais. Isso verifica apenas a conversão configurada.",
+          "No HA, compare sensor.sensmos_lora_113_cpm e sensor.sensmos_lora_113_usvh com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_113_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-13-gamma. Inclua o modelo do tubo, os CPM de fundo, os cliques e os pulsos extras por fonte. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "Clicks, falling edges and counts agree on both supplies. USB introduces no extra counts. HA matches the 10 min calculation.",
+        "pl": "Liczby kliknięć, zboczy opadających i zliczeń są zgodne przy obu źródłach zasilania. USB nie dodaje impulsów. HA pokazuje wynik obliczeń z 10 min.",
+        "de": "Klicks, fallende Flanken und Zählerzuwachs stimmen bei beiden Versorgungen überein. USB erzeugt keine Zusatzimpulse. HA entspricht der 10-min-Berechnung.",
+        "pt": "Cliques, bordas de descida e contagens coincidem nas duas fontes. A fonte USB não gera pulsos extras. O HA confere com o cálculo de 10 min."
+      }
+    },
+    {
+      "id": "czujnik-15-drgania",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 15 · Vibration · MPU6050 sampling and radio stability",
+        "pl": "Czujnik Sensmos 15 · Drgania · Próbkowanie MPU6050 i stabilność radia",
+        "de": "Sensmos-Sensor 15 · Vibrationen · MPU6050-Abtastung und Funkstabilität",
+        "pt": "Sensor Sensmos 15 · Vibração · Amostragem do MPU6050 e estabilidade do rádio"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-15-drgania.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 115. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "With power off, connect MPU6050 SDA to GPIO41 and SCL to GPIO42. Mount the sensor rigidly. Check address 0x68 and an I2C clock of 400 kHz.",
+          "Use a logic analyzer to time consecutive data reads at 0x68 for 60 s including a transmission. Expect 20 ms between updates, about 50 I2C reads per second or 3,000 per minute. Record the count, median interval and longest gap.",
+          "Without moving the sensor, compare a quiet 10 min night interval with one containing a passing truck. Note the time of passage, vib_rms and vib_peak in mg for each interval. Check whether the peak and RMS rise above the night background.",
+          "Keep 50 reads/s enabled for six full 10 min windows. Match transmission timestamps in the board log to sub 115 receptions at the Hub. Expect six transmissions and six receptions. List missed sends separately from frames lost in transit.",
+          "In HA, compare sensor.sensmos_lora_115_vib_rms and sensor.sensmos_lora_115_vib_peak with the same fresh frame. The values should match and binary_sensor.sensmos_lora_115_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-15-drgania. Include read timing, both pairs of vibration readings and the number of frames sent and received. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-15-drgania.yaml. Zostaw ESP-IDF 5.5.3 i sub 115. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Przy wyłączonym zasilaniu podłącz SDA czujnika MPU6050 do GPIO41, a SCL do GPIO42. Zamocuj czujnik sztywno. Sprawdź adres 0x68 i zegar I2C 400 kHz.",
+          "Analizatorem logicznym zmierz odstępy między odczytami danych spod 0x68 przez 60 s obejmujących nadanie ramki. Oczekuj aktualizacji co 20 ms, czyli około 50 odczytów I2C na sekundę i 3000 na minutę. Zapisz liczbę odczytów, medianę odstępu i najdłuższą przerwę.",
+          "Bez zmiany mocowania porównaj spokojne 10 min w nocy z oknem 10 min obejmującym przejazd ciężarówki. Zapisz czas przejazdu oraz vib_rms i vib_peak w mg dla obu okien. Sprawdź, czy szczyt i RMS wzrosły względem nocnego tła.",
+          "Utrzymaj 50 odczytów/s przez sześć pełnych okien po 10 min. Zestaw czasy nadań z logu płytki z odbiorami sub 115 w Hubie. Oczekuj sześciu nadań i sześciu odbiorów. Oddziel brak nadania od braku odbioru wysłanej ramki.",
+          "Porównaj w HA sensor.sensmos_lora_115_vib_rms i sensor.sensmos_lora_115_vib_peak z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_115_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-15-drgania. Podaj odstępy odczytów, obie pary wyników drgań oraz liczbę nadań i odbiorów. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-15-drgania.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 115 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Verbinde stromlos SDA des MPU6050 mit GPIO41 und SCL mit GPIO42. Befestige den Sensor starr. Prüfe Adresse 0x68 und I2C-Takt 400 kHz.",
+          "Miss mit einem Logikanalysator 60 s lang einschließlich einer Sendung die Abstände der Datenabfragen an 0x68. Erwartet sind 20 ms pro Update, etwa 50 I2C-Abfragen pro Sekunde oder 3000 pro Minute. Notiere Anzahl, Median und längste Pause.",
+          "Vergleiche bei unveränderter Montage ruhige 10 min in der Nacht mit einem 10-min-Fenster mit einer Lkw-Vorbeifahrt. Notiere die Durchfahrtszeit sowie vib_rms und vib_peak in mg für beide Fenster. Prüfe, ob Spitze und RMS über dem nächtlichen Hintergrund liegen.",
+          "Lass 50 Abfragen/s über sechs volle 10-min-Fenster laufen. Gleiche die Sendezeiten im Board-Log mit dem Empfang von sub 115 am Hub ab. Erwarte sechs Sendungen und sechs Empfänge. Unterscheide ausgefallene Sendungen von verlorenen Frames.",
+          "Vergleiche in HA sensor.sensmos_lora_115_vib_rms und sensor.sensmos_lora_115_vib_peak mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_115_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-15-drgania ok oder fail. Gib Abfrageintervalle, beide Messwertpaare sowie Sende- und Empfangszahlen an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-15-drgania.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 115. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, ligue SDA do MPU6050 ao GPIO41 e SCL ao GPIO42. Fixe o sensor rigidamente. Confira o endereço 0x68 e o clock I2C de 400 kHz.",
+          "Use um analisador lógico para medir os intervalos entre leituras em 0x68 por 60 s, incluindo uma transmissão. Espere atualizações a cada 20 ms, cerca de 50 leituras I2C por segundo ou 3000 por minuto. Anote a contagem, a mediana dos intervalos e a maior pausa.",
+          "Sem mover o sensor, compare 10 min de silêncio à noite com 10 min que incluam a passagem de um caminhão. Anote o horário da passagem, vib_rms e vib_peak em mg nas duas janelas. Confira se o pico e o RMS sobem acima do nível noturno.",
+          "Mantenha 50 leituras/s por seis janelas completas de 10 min. Compare os horários de transmissão no log da placa com as recepções de sub 115 no Hub. Espere seis envios e seis recepções. Separe falhas de envio de perdas na recepção.",
+          "No HA, compare sensor.sensmos_lora_115_vib_rms e sensor.sensmos_lora_115_vib_peak com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_115_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-15-drgania. Inclua os intervalos de leitura, os dois pares de vibração e as contagens de envio e recepção. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The 20 ms cadence holds during transmission. A truck passing nearby produces a measurable change from the night background. All six frames reach the Hub and the values match HA.",
+        "pl": "Odstęp 20 ms utrzymuje się podczas nadawania. Przejazd pobliskiej ciężarówki daje mierzalną zmianę względem nocnego tła. Wszystkie sześć ramek trafia do Huba, a wartości zgadzają się z HA.",
+        "de": "Der 20-ms-Takt bleibt beim Senden erhalten. Ein naher Lkw erzeugt eine messbare Änderung gegenüber dem nächtlichen Hintergrund. Alle sechs Frames erreichen den Hub und die Werte stimmen mit HA überein.",
+        "pt": "O intervalo de 20 ms se mantém durante a transmissão. A passagem de um caminhão próximo produz uma mudança mensurável em relação ao fundo noturno. Os seis quadros chegam ao Hub e os valores conferem com o HA."
+      }
+    },
+    {
+      "id": "czujnik-16-snieg",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 16 · Snow depth · AJ-SR04M or JSN-SR04T at 3.3 V",
+        "pl": "Czujnik Sensmos 16 · Grubość śniegu · AJ-SR04M lub JSN-SR04T przy 3,3 V",
+        "de": "Sensmos-Sensor 16 · Schneehöhe · AJ-SR04M oder JSN-SR04T mit 3,3 V",
+        "pt": "Sensor Sensmos 16 · Espessura da neve · AJ-SR04M ou JSN-SR04T a 3,3 V"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-16-snieg.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 116. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Power off. Connect an AJ-SR04M or JSN-SR04T to 3.3 V Vext, TRIG to GPIO6, ECHO to GPIO7 and the air temperature probe to GPIO4. Check the model, supply voltage and air_t in the log.",
+          "Aim straight down from 1.5–2 m above the snow. In the test copy set mount_cm to the height above bare ground in cm. Measure the distance to the snow surface and the snow depth with a tape at the same spot.",
+          "After 1 s on Vext, check for seven triggers 150 ms apart. In the ultrasonic log count valid echoes and timeouts (NaN) before the median filter. Report NaN out of 7 for each series, including zero. Repeat after 30 min of sleep.",
+          "Compare temperature-corrected d and snow with both tape readings in cm. Check snow = max(0, mount_cm − unrounded d) rounded to whole cm. If all seven fail, expect only v in that frame. Record this as a failed distance measurement.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_116_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In HA, compare sensor.sensmos_lora_116_snow, sensor.sensmos_lora_116_d and sensor.sensmos_lora_116_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_116_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-16-snieg. Include model, height, air_t, NaN count per series, tape differences, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-16-snieg.yaml. Zostaw ESP-IDF 5.5.3 i sub 116. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Wyłącz zasilanie. Podłącz AJ-SR04M lub JSN-SR04T do Vext 3,3 V, TRIG do GPIO6, ECHO do GPIO7, a sondę temperatury powietrza do GPIO4. Sprawdź model, napięcie zasilania i odczyt air_t w logu.",
+          "Skieruj czujnik pionowo w dół z wysokości 1,5–2 m nad śniegiem. W kopii testowej wpisz w mount_cm wysokość nad gruntem bez śniegu w cm. Zmierz taśmą odległość do powierzchni śniegu i grubość pokrywy w tym samym miejscu.",
+          "Po 1 s od włączenia Vext sprawdź siedem wyzwoleń co 150 ms. W logu ultrasonic przed filtrem medianowym policz poprawne echa i przekroczenia czasu (NaN). Podaj liczbę NaN na 7 prób w każdej serii, także gdy wynosi zero. Powtórz po 30 min snu.",
+          "Porównaj d po korekcie temperatury oraz snow z oboma pomiarami taśmą w cm. Sprawdź snow = max(0, mount_cm − niezaokrąglone d) zaokrąglone do pełnych cm. Po siedmiu błędach oczekuj w ramce tylko v. Zapisz to jako nieudany pomiar odległości.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_116_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Porównaj w HA sensor.sensmos_lora_116_snow, sensor.sensmos_lora_116_d i sensor.sensmos_lora_116_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_116_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-16-snieg. Podaj model, wysokość, air_t, liczbę NaN w każdej serii, różnice względem taśmy, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-16-snieg.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 116 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schalte die Versorgung aus. Schließe AJ-SR04M oder JSN-SR04T an Vext mit 3,3 V an, TRIG an GPIO6, ECHO an GPIO7 und den Lufttemperaturfühler an GPIO4. Prüfe Modell, Versorgungsspannung und air_t im Log.",
+          "Richte den Sensor aus 1,5–2 m Höhe über dem Schnee senkrecht nach unten. Setze mount_cm in der Testkopie auf die Höhe über schneefreiem Boden in cm. Miss mit einem Maßband am selben Ort Abstand zur Schneeoberfläche und Schneehöhe.",
+          "Prüfe 1 s nach Einschalten von Vext sieben Trigger im Abstand von 150 ms. Zähle im Ultraschall-Log gültige Echos und Zeitüberschreitungen (NaN) vor dem Medianfilter. Gib je Serie die Anzahl NaN von 7 an, auch bei null. Wiederhole nach 30 min Tiefschlaf.",
+          "Vergleiche das temperaturkorrigierte d und snow mit beiden Maßbandwerten in cm. Prüfe snow = max(0, mount_cm − ungerundetes d), gerundet auf ganze cm. Bei sieben Ausfällen sollte der Frame nur v enthalten. Werte dies als fehlgeschlagene Abstandsmessung.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_116_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Vergleiche in HA sensor.sensmos_lora_116_snow, sensor.sensmos_lora_116_d und sensor.sensmos_lora_116_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_116_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-16-snieg ok oder fail. Gib Modell, Höhe, air_t, NaN je Serie und Abweichungen vom Maßband, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-16-snieg.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 116. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Desligue a alimentação. Ligue o AJ-SR04M ou JSN-SR04T a Vext de 3,3 V, TRIG ao GPIO6, ECHO ao GPIO7 e a sonda de temperatura do ar ao GPIO4. Confira o modelo, a tensão de alimentação e air_t no log.",
+          "Aponte o sensor para baixo a 1,5–2 m acima da neve. Na cópia de teste, defina mount_cm como a altura em cm sobre o solo sem neve. Meça com uma trena a distância até a superfície da neve e a espessura da camada no mesmo ponto.",
+          "Após 1 s com Vext ligado, confira sete disparos com intervalos de 150 ms. No log de ultrasonic, conte ecos válidos e tempos esgotados (NaN) antes do filtro de mediana. Informe quantos NaN houve em 7 tentativas por série, inclusive zero. Repita após 30 min de sono.",
+          "Compare d corrigido pela temperatura e snow com as duas medidas da trena em cm. Confira snow = max(0, mount_cm − d sem arredondar), arredondado para cm inteiros. Se as sete tentativas falharem, espere apenas v no quadro. Registre a falha de medição.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_116_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "No HA, compare sensor.sensmos_lora_116_snow, sensor.sensmos_lora_116_d e sensor.sensmos_lora_116_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_116_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-16-snieg. Inclua o modelo, a altura, air_t, a contagem de NaN por série e as diferenças em relação à trena, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "At 3.3 V each series produces usable echoes. The distance and nonnegative depth agree with the tape within measurement uncertainty and reach HA.",
+        "pl": "Przy 3,3 V każda seria daje użyteczne echa. Odległość i nieujemna grubość pokrywy zgadzają się z taśmą w granicach niepewności pomiaru i trafiają do HA.",
+        "de": "Bei 3,3 V liefert jede Serie verwertbare Echos. Abstand und nichtnegative Schneehöhe stimmen innerhalb der Messunsicherheit mit dem Maßband überein und erreichen HA.",
+        "pt": "A 3,3 V, cada série fornece ecos válidos. A distância e a espessura não negativa conferem com a trena dentro da incerteza de medição e chegam ao HA."
+      }
+    },
+    {
+      "id": "czujnik-17-tds",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 17 · Water · TDS calibration and DS18B20 interference",
+        "pl": "Czujnik Sensmos 17 · Woda · Kalibracja TDS i wpływ DS18B20",
+        "de": "Sensmos-Sensor 17 · Wasser · TDS-Kalibrierung und Einfluss des DS18B20",
+        "pt": "Sensor Sensmos 17 · Água · Calibração de TDS e interferência do DS18B20"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-17-tds.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 117. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "With power off, connect the TDS module to Vext at 3.3 V, analog output to GPIO2 and a sealed DS18B20 to GPIO4. Place both probes in a TDS standard of known ppm at 25 °C. Keep the electronics dry and start with k_tds=1.0.",
+          "Check the 16-sample tds_v reading on GPIO2 at 2 s after Vext turns on. Compare three cycles with three at 4 s in a separate test copy. Record the voltage shift and spread, then restore 2 s.",
+          "For a positive initial tds, set k_tds to standard ppm divided by measured ppm in the test copy. Repeat with a fresh portion of the standard. Check t_water against a thermometer and record the TDS error in ppm before and after calibration.",
+          "Keep the water at 25 °C and the TDS probe fixed. Compare raw tds_v with the powered DS18B20 in the water, out and back in. Look for a repeatable shift beyond the spread. Use raw voltage so temperature compensation cannot mask interference.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_117_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In HA, compare sensor.sensmos_lora_117_tds, sensor.sensmos_lora_117_t_water and sensor.sensmos_lora_117_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_117_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-17-tds. Include standard ppm, k_tds, calibration errors, settling and immersion results, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-17-tds.yaml. Zostaw ESP-IDF 5.5.3 i sub 117. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Przy wyłączonym zasilaniu podłącz moduł TDS do Vext 3,3 V, wyjście analogowe do GPIO2 i szczelną sondę DS18B20 do GPIO4. Umieść obie sondy w roztworze wzorcowym TDS o znanej wartości w ppm przy 25 °C. Chroń elektronikę przed wodą i zacznij od k_tds=1.0.",
+          "Sprawdź odczyt tds_v z 16 próbek GPIO2 po 2 s od włączenia Vext. Porównaj trzy cykle z trzema po wydłużeniu czasu do 4 s w osobnej kopii testowej. Zapisz przesunięcie napięcia i rozrzut, po czym przywróć 2 s.",
+          "Dla dodatniego początkowego tds ustaw w kopii testowej k_tds na wartość wzorca w ppm podzieloną przez wynik w ppm. Powtórz ze świeżą porcją wzorca. Porównaj t_water z termometrem i zapisz błąd TDS w ppm przed kalibracją i po niej.",
+          "Utrzymaj wodę w 25 °C i nie poruszaj sondą TDS. Porównaj surowe tds_v z włączoną sondą DS18B20 w wodzie, po jej wyjęciu i po ponownym zanurzeniu. Sprawdź, czy zmiana powtarza się i przekracza rozrzut. Surowe napięcie pozwala pominąć wpływ kompensacji temperatury.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_117_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Porównaj w HA sensor.sensmos_lora_117_tds, sensor.sensmos_lora_117_t_water i sensor.sensmos_lora_117_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_117_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-17-tds. Podaj wartość wzorca, k_tds, błędy kalibracji, wyniki prób czasu ustalania i zanurzenia, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-17-tds.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 117 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schließe stromlos das TDS-Modul an Vext mit 3,3 V, den Analogausgang an GPIO2 und einen wasserdichten DS18B20 an GPIO4 an. Tauche beide Sonden bei 25 °C in eine TDS-Standardlösung mit bekanntem ppm-Wert. Halte die Elektronik trocken und beginne mit k_tds=1.0.",
+          "Prüfe tds_v aus 16 Messungen an GPIO2 nach 2 s mit aktivem Vext. Vergleiche drei Zyklen mit drei weiteren bei 4 s in einer separaten Testkopie. Notiere Spannungsänderung und Streuung und stelle wieder 2 s ein.",
+          "Setze bei positivem Anfangswert von tds in der Testkopie k_tds auf Sollwert in ppm geteilt durch Messwert in ppm. Wiederhole mit frischer Standardlösung. Vergleiche t_water mit einem Thermometer und notiere den TDS-Fehler in ppm vor und nach der Kalibrierung.",
+          "Halte das Wasser auf 25 °C und die TDS-Sonde fest. Vergleiche tds_v mit dem eingeschalteten DS18B20 im Wasser, außerhalb und wieder im Wasser. Prüfe auf eine wiederholbare Änderung über die Streuung hinaus. Die Rohspannung ist unabhängig von der Temperaturkompensation.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_117_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Vergleiche in HA sensor.sensmos_lora_117_tds, sensor.sensmos_lora_117_t_water und sensor.sensmos_lora_117_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_117_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-17-tds ok oder fail. Gib Sollwert, k_tds, Kalibrierfehler, Einschwing- und Eintauchergebnisse, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-17-tds.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 117. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Com a placa desligada, ligue o módulo TDS a Vext de 3,3 V, a saída analógica ao GPIO2 e uma sonda DS18B20 vedada ao GPIO4. Coloque as duas sondas em uma solução padrão de TDS de valor conhecido em ppm a 25 °C. Mantenha a eletrônica seca e comece com k_tds=1.0.",
+          "Confira tds_v com 16 amostras do GPIO2 após 2 s com Vext ligado. Compare três ciclos com outros três após aumentar a espera para 4 s em outra cópia de teste. Anote o desvio de tensão e a dispersão e restaure os 2 s.",
+          "Com tds inicial positivo, ajuste k_tds na cópia de teste para o valor do padrão em ppm dividido pela leitura em ppm. Repita com uma nova porção do padrão. Compare t_water com um termômetro e registre o erro de TDS em ppm antes e depois da calibração.",
+          "Mantenha a água a 25 °C e a sonda TDS fixa. Compare a tensão bruta tds_v com o DS18B20 ligado dentro da água, fora e novamente dentro. Procure uma mudança repetível acima da dispersão. A tensão bruta evita o efeito da compensação de temperatura.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_117_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "No HA, compare sensor.sensmos_lora_117_tds, sensor.sensmos_lora_117_t_water e sensor.sensmos_lora_117_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_117_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-17-tds. Inclua o valor do padrão, k_tds, os erros de calibração e os resultados de estabilização e imersão, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The 2 s reading is stable within the repeat spread. Calibrated tds agrees with the standard within measurement uncertainty. Immersion causes no repeatable shift in tds_v.",
+        "pl": "Po 2 s odczyt jest stabilny w granicach rozrzutu powtórzeń. Po kalibracji tds zgadza się ze wzorcem w granicach niepewności pomiaru. Zanurzenie DS18B20 nie powoduje powtarzalnej zmiany tds_v.",
+        "de": "Nach 2 s ist der Wert innerhalb der Messstreuung stabil. Das kalibrierte tds stimmt innerhalb der Messunsicherheit mit dem Sollwert überein. Das Eintauchen verursacht keine reproduzierbare Änderung von tds_v.",
+        "pt": "Após 2 s a leitura é estável dentro da dispersão das repetições. O tds calibrado confere com o padrão dentro da incerteza de medição. A imersão não causa desvio repetível em tds_v."
+      }
+    },
+    {
+      "id": "czujnik-18-waga-ula",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta6",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 18 · Hive scale · HX711 calibration, drift and sleep current",
+        "pl": "Czujnik Sensmos 18 · Waga ula · Kalibracja HX711, dryf i prąd snu",
+        "de": "Sensmos-Sensor 18 · Stockwaage · HX711-Kalibrierung, Drift und Ruhestrom",
+        "pt": "Sensor Sensmos 18 · Balança de colmeia · Calibração do HX711, deriva e corrente em repouso"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-18-waga-ula.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 118. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Power off. Connect HX711 to Vext, DOUT to GPIO5, CLK to GPIO6 and the temperature probe to GPIO4. Check for seven raw readings in the HX711 log, 150 ms apart starting 1.5 s after Vext turns on. Count any “not ready” messages.",
+          "Record the median of seven raw readings with the platform empty and again with a known 10–20 kg load. In the test copy enter these as raw_0 and raw_ref, preserving the signs. Set ref_kg to the actual mass. Verify zero and the reference in kg.",
+          "Remove and replace the same weight in the same position three times. Take a fresh measurement at each step. Report the zero return, loaded error and range between the highest and lowest loaded readings in kg.",
+          "Keep the load fixed for at least three days. Pair kg with t_scale after each 30 min sleep. Record the largest change from the first weight, temperature range and drift at similar temperatures on different days.",
+          "Disconnect USB. Measure current in series with the cell during sampling and deep sleep with HX711 on Vext. Check that Vext shuts off after the seven readings and current falls. Record both currents and verify the next wake-up.",
+          "On Heltec V3 and V3.1, measure the cell with a multimeter as the board reads GPIO1. Compare sensor.sensmos_lora_118_v (GPIO1 × 4.9) with the meter. Report both voltages and the difference in mV. On V3.1 repeat with ADC_Ctrl (GPIO37) off and on. Which setting gives a valid reading?",
+          "In HA, compare sensor.sensmos_lora_118_kg, sensor.sensmos_lora_118_t_scale and sensor.sensmos_lora_118_v with the same fresh frame. The values should match and binary_sensor.sensmos_lora_118_silent should be off. Check that HA shows kg for sensor.sensmos_lora_118_kg.",
+          "Report ok or fail on sensmos.com/test under czujnik-18-waga-ula. Include calibration values, repeatability, drift versus t_scale, both currents, cell readings and the ADC_Ctrl setting. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-18-waga-ula.yaml. Zostaw ESP-IDF 5.5.3 i sub 118. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Wyłącz zasilanie. Podłącz HX711 do Vext, DOUT do GPIO5, CLK do GPIO6 i sondę temperatury do GPIO4. Sprawdź w logu HX711 siedem surowych odczytów co 150 ms, począwszy od 1,5 s po włączeniu Vext. Policz komunikaty „not ready”.",
+          "Zapisz medianę siedmiu surowych odczytów bez obciążenia i ponownie ze znaną masą 10–20 kg. W kopii testowej wpisz te wartości w raw_0 i raw_ref z zachowaniem znaków. W ref_kg wpisz rzeczywistą masę. Sprawdź zero i wskazanie wzorca w kg.",
+          "Trzy razy zdejmij i połóż ten sam ciężar w tym samym miejscu. Za każdym razem wykonaj nowy pomiar. Podaj odchylenie od zera, błąd pod obciążeniem i różnicę między najwyższym a najniższym wskazaniem z ciężarem w kg.",
+          "Pozostaw stałe obciążenie na co najmniej trzy dni. Po każdym cyklu snu 30 min zestaw kg z t_scale. Zapisz największą zmianę względem pierwszego ważenia, zakres temperatur i dryf przy podobnej temperaturze w różnych dniach.",
+          "Odłącz USB. Włącz amperomierz szeregowo z ogniwem i zmierz prąd podczas pomiaru oraz głębokiego snu z HX711 na Vext. Sprawdź, czy po siedmiu odczytach Vext się wyłącza i prąd maleje. Zapisz oba prądy i sprawdź kolejne wybudzenie.",
+          "Na płytkach Heltec V3 i V3.1 zmierz multimetrem napięcie ogniwa w chwili odczytu GPIO1. Porównaj sensor.sensmos_lora_118_v (GPIO1 × 4,9) z miernikiem. Podaj oba napięcia i różnicę w mV. Na V3.1 powtórz próbę z wyłączonym i włączonym ADC_Ctrl (GPIO37). Zapisz, czy trzeba go włączyć.",
+          "Porównaj w HA sensor.sensmos_lora_118_kg, sensor.sensmos_lora_118_t_scale i sensor.sensmos_lora_118_v z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_118_silent powinna mieć stan off. Sprawdź, czy jednostką sensor.sensmos_lora_118_kg jest kg.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-18-waga-ula. Podaj wartości kalibracji, rozrzut, dryf w zależności od t_scale, oba prądy, napięcia ogniwa i ustawienie ADC_Ctrl. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-18-waga-ula.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 118 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Schalte die Versorgung aus. Verbinde HX711 mit Vext, DOUT mit GPIO5, CLK mit GPIO6 und den Temperaturfühler mit GPIO4. Prüfe im HX711-Log sieben Rohwerte im Abstand von 150 ms ab 1,5 s nach Einschalten von Vext. Zähle „not ready“-Meldungen.",
+          "Notiere den Median aus sieben Rohwerten ohne Last und mit einem bekannten Gewicht von 10–20 kg. Trage beide mit Vorzeichen als raw_0 und raw_ref in die Testkopie ein. Setze ref_kg auf die tatsächliche Masse. Prüfe Nullpunkt und Referenzwert in kg.",
+          "Nimm das Gewicht dreimal ab und lege es jeweils an dieselbe Stelle zurück. Miss nach jedem Schritt neu. Notiere Nullpunktabweichung, Fehler unter Last und Spannweite der belasteten Messwerte in kg.",
+          "Lass die Last mindestens drei Tage unverändert. Ordne nach jeweils 30 min Tiefschlaf kg und t_scale einander zu. Notiere die größte Abweichung vom Anfangswert, den Temperaturbereich und die Drift bei ähnlichen Temperaturen an verschiedenen Tagen.",
+          "Trenne USB. Miss den Strom in Reihe mit dem Akku bei der Messung und im Tiefschlaf mit HX711 an Vext. Prüfe, ob Vext nach sieben Messungen abschaltet und der Strom sinkt. Notiere beide Werte und prüfe das nächste Aufwachen.",
+          "Miss bei Heltec V3 und V3.1 die Zellspannung mit dem Multimeter, während das Board GPIO1 ausliest. Vergleiche sensor.sensmos_lora_118_v (GPIO1 × 4,9) mit dem Messwert. Gib beide Spannungen und die Differenz in mV an. Teste beim V3.1 ADC_Ctrl (GPIO37) aus und ein. Notiere, ob du es einschalten musst.",
+          "Vergleiche in HA sensor.sensmos_lora_118_kg, sensor.sensmos_lora_118_t_scale und sensor.sensmos_lora_118_v mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_118_silent sollte auf off stehen. Prüfe, ob HA für sensor.sensmos_lora_118_kg die Einheit kg anzeigt.",
+          "Melde auf sensmos.com/test unter czujnik-18-waga-ula ok oder fail. Gib Kalibrierwerte, Streuung, Drift in Abhängigkeit von t_scale und beide Ströme, die Zellspannungen und die Einstellung von ADC_Ctrl an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-18-waga-ula.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 118. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Desligue a alimentação. Ligue o HX711 a Vext, DOUT ao GPIO5, CLK ao GPIO6 e a sonda de temperatura ao GPIO4. Confira no log do HX711 sete leituras brutas a cada 150 ms a partir de 1,5 s após ligar Vext. Conte os avisos “not ready”.",
+          "Anote a mediana de sete leituras brutas sem carga e depois com uma massa conhecida de 10–20 kg. Na cópia de teste, preencha raw_0 e raw_ref mantendo os sinais. Defina ref_kg com a massa real. Verifique o zero e o valor de referência em kg.",
+          "Retire e recoloque a mesma massa na mesma posição três vezes. Faça uma nova medição a cada etapa. Informe o desvio do zero, o erro com carga e a diferença entre as leituras máxima e mínima com carga em kg.",
+          "Mantenha a carga fixa por pelo menos três dias. Após cada período de sono de 30 min, associe kg a t_scale. Anote a maior variação desde a primeira pesagem, a faixa de temperatura e a deriva em temperaturas semelhantes em dias diferentes.",
+          "Desconecte o USB. Meça a corrente em série com a bateria durante a medição e o sono profundo com o HX711 em Vext. Confira se Vext desliga após sete leituras e a corrente cai. Anote as duas correntes e verifique a próxima ativação.",
+          "Na Heltec V3 e na V3.1, meça a tensão da bateria com um multímetro no instante da leitura do GPIO1. Compare sensor.sensmos_lora_118_v (GPIO1 × 4,9) com o multímetro. Informe as duas tensões e a diferença em mV. Na V3.1, repita com ADC_Ctrl (GPIO37) desligado e ligado. Anote se é preciso ativá-lo.",
+          "No HA, compare sensor.sensmos_lora_118_kg, sensor.sensmos_lora_118_t_scale e sensor.sensmos_lora_118_v com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_118_silent deve estar em off. Confira se a unidade de sensor.sensmos_lora_118_kg é kg.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-18-waga-ula. Inclua os valores de calibração, a dispersão, a deriva em função de t_scale e as duas correntes, as tensões da bateria e o ajuste de ADC_Ctrl. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "The scale returns to zero and reproduces the reference within measurement uncertainty. Each cycle reports kg and t_scale. Vext switches off and current falls in sleep.",
+        "pl": "Waga wraca do zera i odtwarza masę wzorca w granicach niepewności pomiaru. Każdy cykl dostarcza kg i t_scale. Vext się wyłącza, a prąd we śnie maleje.",
+        "de": "Die Waage kehrt auf null zurück und gibt das Referenzgewicht innerhalb der Messunsicherheit wieder. Jeder Zyklus liefert kg und t_scale. Vext schaltet ab und der Strom sinkt im Tiefschlaf.",
+        "pt": "A balança volta a zero e reproduz a massa de referência dentro da incerteza de medição. Cada ciclo fornece kg e t_scale. Vext desliga e a corrente diminui durante o sono."
+      }
+    },
+    {
+      "id": "czujnik-20-magnetometr",
+      "component": "hub",
+      "min_version": "hub-0.2.0-beta5",
+      "hardware": {
+        "hub": true,
+        "ha": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Sensmos sensor 20 · Magnetometer · QMC5883L noise and temperature drift",
+        "pl": "Czujnik Sensmos 20 · Magnetometr · Szum i dryf temperaturowy QMC5883L",
+        "de": "Sensmos-Sensor 20 · Magnetometer · Rauschen und Temperaturdrift des QMC5883L",
+        "pt": "Sensor Sensmos 20 · Magnetômetro · Ruído e deriva térmica do QMC5883L"
+      },
+      "steps": {
+        "en": [
+          "Use an ESPHome test copy of sensmos-20-magnetometr.yaml on a Heltec V3 with an antenna. Keep ESP-IDF 5.5.3 and sub 120. Set hub to the ID8 of your Sensmos Hub connected to Home Assistant (HA) and key to the same phrase as lora_key.",
+          "Check the chip marking for QMC5883L. Exclude QMC5883P. With power off, connect SDA to GPIO41 and SCL to GPIO42. Check for an I2C response at 0x0D at 50 kHz and successful initialization.",
+          "Fix the sensor away from metal and moving cables. In the test copy log each minute’s mean horizontal field H in µT before the accumulator resets. Check for one update per second and one frame after ten valid minute averages.",
+          "On a quiet day record six consecutive windows without moving the board. For each, check mag_dh = (max H − min H) × 1000 in nT using the ten unrounded minute means. Record the median and maximum mag_dh as a noise estimate.",
+          "Use a separate thermometer beside the sensor. Compare mag_h and mag_z in µT during cooler and warmer periods at the same orientation. Record the temperature change and field drift per °C. Repeat at the initial temperature to check for a return to baseline.",
+          "In HA, compare sensor.sensmos_lora_120_mag_h, sensor.sensmos_lora_120_mag_z and sensor.sensmos_lora_120_mag_dh with the same fresh frame. The values should match and binary_sensor.sensmos_lora_120_silent should be off.",
+          "Report ok or fail on sensmos.com/test under czujnik-20-magnetometr. Include chip marking, address, mag_dh median and maximum, temperatures and drift. If the test failed, include the step number and what went wrong."
+        ],
+        "pl": [
+          "Na Heltecu V3 z anteną użyj kopii testowej pliku ESPHome sensmos-20-magnetometr.yaml. Zostaw ESP-IDF 5.5.3 i sub 120. W hub wpisz ID8 Huba Sensmos połączonego z Home Assistantem (HA), a w key tę samą frazę co w lora_key.",
+          "Sprawdź oznaczenie układu QMC5883L. Wyklucz QMC5883P. Przy wyłączonym zasilaniu połącz SDA z GPIO41, a SCL z GPIO42. Potwierdź odpowiedź I2C pod 0x0D przy 50 kHz i udaną inicjalizację.",
+          "Zamocuj czujnik z dala od metalu i ruchomych przewodów. W kopii testowej zapisuj w logu średnią minutową poziomej składowej H w µT przed wyzerowaniem sumy. Sprawdź aktualizację co sekundę i jedną ramkę po dziesięciu poprawnych średnich minutowych.",
+          "W spokojny dzień zapisz sześć kolejnych okien bez poruszania płytką. Dla każdego sprawdź mag_dh = (maks. H − min. H) × 1000 w nT z dziesięciu niezaokrąglonych średnich minutowych. Jako miarę szumu podaj medianę i maksimum mag_dh.",
+          "Umieść osobny termometr przy czujniku. Przy stałej orientacji porównaj mag_h i mag_z w µT w chłodniejszej i cieplejszej porze. Zapisz zmianę temperatury i dryf pola na °C. Po powrocie temperatury początkowej sprawdź, czy odczyty wracają do poziomu wyjściowego.",
+          "Porównaj w HA sensor.sensmos_lora_120_mag_h, sensor.sensmos_lora_120_mag_z i sensor.sensmos_lora_120_mag_dh z treścią ostatniej ramki. Wartości powinny się zgadzać. Encja binary_sensor.sensmos_lora_120_silent powinna mieć stan off.",
+          "Zgłoś ok albo fail na sensmos.com/test w scenariuszu czujnik-20-magnetometr. Podaj oznaczenie układu, adres, medianę i maksimum mag_dh, temperatury oraz dryf. W razie błędu podaj numer kroku i opisz problem."
+        ],
+        "de": [
+          "Nutze eine ESPHome-Testkopie von sensmos-20-magnetometr.yaml auf einem Heltec V3 mit Antenne. Behalte ESP-IDF 5.5.3 und sub 120 bei. Trage unter hub die ID8 deines mit Home Assistant (HA) verbundenen Sensmos Hubs ein und unter key dieselbe Passphrase wie bei lora_key.",
+          "Prüfe die Beschriftung auf QMC5883L. Schließe QMC5883P aus. Verbinde stromlos SDA mit GPIO41 und SCL mit GPIO42. Prüfe die I2C-Antwort unter 0x0D bei 50 kHz und die erfolgreiche Initialisierung.",
+          "Befestige den Sensor fern von Metall und beweglichen Kabeln. Protokolliere in der Testkopie vor dem Zurücksetzen der Summe jeden Minutenmittelwert des Horizontalfeldes H in µT. Prüfe das Update pro Sekunde und einen Frame nach zehn gültigen Minutenmitteln.",
+          "Erfasse an einem ruhigen Tag sechs aufeinanderfolgende Fenster ohne das Board zu bewegen. Prüfe je Fenster mag_dh = (max. H − min. H) × 1000 in nT aus zehn ungerundeten Minutenmitteln. Gib Median und Maximum von mag_dh als Rauschmaß an.",
+          "Lege ein separates Thermometer neben den Sensor. Vergleiche bei unveränderter Ausrichtung mag_h und mag_z in µT in kühlen und warmen Phasen. Notiere Temperaturänderung und Felddrift pro °C. Prüfe bei der Ausgangstemperatur, ob die Messwerte wieder das Ausgangsniveau erreichen.",
+          "Vergleiche in HA sensor.sensmos_lora_120_mag_h, sensor.sensmos_lora_120_mag_z und sensor.sensmos_lora_120_mag_dh mit demselben aktuellen Frame. Die Werte sollten übereinstimmen und binary_sensor.sensmos_lora_120_silent sollte auf off stehen.",
+          "Melde auf sensmos.com/test unter czujnik-20-magnetometr ok oder fail. Gib Chipbeschriftung, Adresse, Median und Maximum von mag_dh, Temperaturen und Drift an. Nenne bei einem Fehler die Schrittnummer und beschreibe das Problem."
+        ],
+        "pt": [
+          "Use uma cópia de teste do arquivo ESPHome sensmos-20-magnetometr.yaml na Heltec V3 com antena. Mantenha ESP-IDF 5.5.3 e sub 120. Em hub, informe o ID8 do Sensmos Hub conectado ao Home Assistant (HA). Em key, use a mesma frase de lora_key.",
+          "Confira a marcação QMC5883L no chip. Descarte a variante QMC5883P para este teste. Com a placa desligada, ligue SDA ao GPIO41 e SCL ao GPIO42. Confirme a resposta I2C em 0x0D a 50 kHz e a inicialização correta.",
+          "Fixe o sensor longe de metal e cabos móveis. Na cópia de teste, registre a média de cada minuto do campo horizontal H em µT antes de zerar a soma. Confira uma atualização por segundo e um quadro após dez médias válidas de um minuto.",
+          "Em um dia tranquilo, registre seis janelas seguidas sem mover a placa. Em cada uma, confira mag_dh = (máx. H − mín. H) × 1000 em nT usando as dez médias de um minuto sem arredondar. Informe a mediana e o máximo de mag_dh como estimativa de ruído.",
+          "Coloque um termômetro separado junto ao sensor. Sem mudar a orientação, compare mag_h e mag_z em µT nos períodos mais frios e mais quentes. Registre a variação de temperatura e a deriva do campo por °C. Ao voltar à temperatura inicial, verifique se as leituras voltam ao nível de partida.",
+          "No HA, compare sensor.sensmos_lora_120_mag_h, sensor.sensmos_lora_120_mag_z e sensor.sensmos_lora_120_mag_dh com o mesmo quadro recém-recebido. Os valores devem coincidir e binary_sensor.sensmos_lora_120_silent deve estar em off.",
+          "Informe ok ou fail em sensmos.com/test no cenário czujnik-20-magnetometr. Inclua a marcação do chip, o endereço, a mediana e o máximo de mag_dh, as temperaturas e a deriva. Em caso de falha, indique o passo e descreva o problema."
+        ]
+      },
+      "expected": {
+        "en": "QMC5883L responds at 0x0D. The range of ten minute means gives mag_dh rounded to whole nT. HA matches all three fields. Noise and temperature drift are recorded separately.",
+        "pl": "QMC5883L odpowiada pod 0x0D. Rozstęp dziesięciu średnich minutowych daje mag_dh po przeliczeniu i zaokrągleniu do pełnych nT. HA pokazuje wszystkie trzy wartości z ramki. Szum i dryf temperaturowy są zapisane osobno.",
+        "de": "Der QMC5883L antwortet unter 0x0D. Die Spannweite von zehn Minutenmitteln ergibt mag_dh in ganzen nT. HA zeigt alle drei Framewerte. Rauschen und Temperaturdrift sind getrennt erfasst.",
+        "pt": "O QMC5883L responde em 0x0D. A amplitude das dez médias de um minuto resulta em mag_dh arredondado para nT inteiros. O HA mostra os três valores do quadro. Ruído e deriva térmica são registrados separadamente."
+      }
     }
   ]
 }
