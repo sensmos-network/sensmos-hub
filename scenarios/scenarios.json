@@ -1514,25 +1514,25 @@
           "Run Sensmos Hub 0.2.0-beta1 (beta add-on works on its own; Docker needs HUB_HA_URL and HUB_HA_TOKEN in .env).",
           "Check the hub log for the line `HA (…): N sensors` listing your sensors.",
           "In the app (beta 1.6.5) open the hub's card → Hub sensors, tick at least one sensor and save.",
-          "Wait 5 minutes for the log line `sensors to network`, then send the package with `--scenario hub-020-sensors --result ok`."
+          "Wait 5 minutes for the log line `sensors to network`, wait another 30 seconds (hubs before 0.3.0-beta5 save events every 30 s), then send the package with `--scenario hub-020-sensors --result ok`."
         ],
         "pl": [
           "Uruchom Sensmos Hub 0.2.0-beta1 (dodatek beta działa sam; w Dockerze ustaw HUB_HA_URL i HUB_HA_TOKEN w .env).",
           "Sprawdź w logu Huba linię `HA (…): N sensors` z listą Twoich czujników.",
           "W apce (beta 1.6.5) otwórz kartę Huba → Czujniki Huba, zaznacz co najmniej jeden czujnik i zapisz.",
-          "Poczekaj 5 minut na linię `sensors to network` w logu i wyślij paczkę z `--scenario hub-020-sensors --result ok`."
+          "Poczekaj 5 minut na linię `sensors to network` w logu, odczekaj jeszcze 30 sekund (huby przed 0.3.0-beta5 zapisują zdarzenia co 30 s) i wyślij paczkę z `--scenario hub-020-sensors --result ok`."
         ],
         "de": [
           "Starte Sensmos Hub 0.2.0-beta1 (das Beta-Add-on funktioniert von selbst; in Docker HUB_HA_URL und HUB_HA_TOKEN in .env setzen).",
           "Prüfe im Hub-Log die Zeile `HA (…): N sensors` mit deinen Sensoren.",
           "Öffne in der App (Beta 1.6.5) die Karte des Hubs → Hub-Sensoren, markiere mindestens einen Sensor und speichere.",
-          "Warte 5 Minuten auf die Log-Zeile `sensors to network` und sende dann das Paket mit `--scenario hub-020-sensors --result ok`."
+          "Warte 5 Minuten auf die Log-Zeile `sensors to network`, warte weitere 30 Sekunden (Hubs vor 0.3.0-beta5 speichern Ereignisse alle 30 s) und sende dann das Paket mit `--scenario hub-020-sensors --result ok`."
         ],
         "pt": [
           "Rode o Sensmos Hub 0.2.0-beta1 (o add-on beta funciona sozinho; no Docker defina HUB_HA_URL e HUB_HA_TOKEN no .env).",
           "Confira no log do hub a linha `HA (…): N sensors` com seus sensores.",
           "No app (beta 1.6.5) abra o cartão do hub → Sensores do hub, marque pelo menos um sensor e salve.",
-          "Espere 5 minutos pela linha `sensors to network` no log e envie o pacote com `--scenario hub-020-sensors --result ok`."
+          "Espere 5 minutos pela linha `sensors to network` no log, aguarde mais 30 segundos (hubs anteriores a 0.3.0-beta5 gravam eventos a cada 30 s) e envie o pacote com `--scenario hub-020-sensors --result ok`."
         ]
       },
       "expected": {
