@@ -1,4 +1,15 @@
 configuration:
+  vpn_enabled:
+    name: WireGuard VPN
+    description: Requires the VPN build, TUN and network administration permissions. Only for your own devices.
+  vpn_lan:
+    name: Home IPv4 subnet
+    description: Enter the network and prefix of the Hub’s local interface, for example 192.168.1.0/24.
+  vpn_port:
+    name: Local WireGuard UDP port
+  vpn_external_port:
+    name: External UDP port
+    description: Forward this port to the local port. Set it to zero to offer only the relay in the panel.
   owner:
     name: Wallet address (optional)
     description: >-

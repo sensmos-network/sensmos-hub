@@ -12,4 +12,8 @@ export HUB_ESPHOME_LORA="$(opt esphome_lora)"
 export HUB_MESHTASTIC_TRACK="$(opt meshtastic_track)"
 export HUB_OUTDOOR="$(opt outdoor_sensors)"
 export HUB_DATA=/data
+export HUB_VPN_ENABLED="$(opt vpn_enabled)"
+export HUB_VPN_LAN="$(opt vpn_lan)"
+export HUB_VPN_PORT="$(opt vpn_port)"
+export HUB_VPN_EXTERNAL_PORT="$(opt vpn_external_port)"
 exec node /app/src/index.js

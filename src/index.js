@@ -5,6 +5,10 @@ const { Hub, FIRMWARE } = require('./hub');
 const cfg = {
     be: process.env.HUB_BE || 'https://sensmos.com',
     owner: (process.env.HUB_OWNER || '').trim(),
+    vpn: /^(1|true|yes)$/i.test(process.env.HUB_VPN_ENABLED || ''),
+    vpnLan: process.env.HUB_VPN_LAN,
+    vpnPort: Number(process.env.HUB_VPN_PORT || 51820),
+    vpnExternalPort: Number(process.env.HUB_VPN_EXTERNAL_PORT ?? process.env.HUB_VPN_PORT ?? 51820),
     data: process.env.HUB_DATA || path.join(__dirname, '..', 'data'),
     port: parseInt(process.env.HUB_PORT) || 80,
     bePub: process.env.HUB_BE_PUB || undefined,

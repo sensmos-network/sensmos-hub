@@ -133,6 +133,7 @@ class Hub {
 
     stop() {
         this.stopping = true;
+        this.vpn?.stop();
         clearTimeout(this.retryT);
         this.tunnels?.closeAll();
         this.ws?.close();
@@ -203,7 +204,12 @@ class Hub {
             if (!this.chan) return;
             const r = this.chan.open(Buffer.from(data));
             if (!r) return;
-            if (r.ver === VER_TUN) { if (r.plaintext.length > 2) this.tunnels.onFrame(r.plaintext.readUInt16BE(0), r.plaintext.subarray(2)); return; }
+            if (r.ver === VER_TUN) {
+                if (r.plaintext.length <= 2) return;
+                const tid = r.plaintext.readUInt16BE(0);
+                if (tid === 0 && this.vpn) return this.vpn.fromRelay(r.plaintext.subarray(2));
+                return this.tunnels.onFrame(tid, r.plaintext.subarray(2));
+            }
             let m; try { m = JSON.parse(r.plaintext.toString('utf8')); } catch { return; }
             this.handle(m);
         }
@@ -211,6 +217,8 @@ class Hub {
 
     onClose() {
         {
+            this.vpn?.stop();
+            this.vpn = null;
             clearInterval(this.pingT); clearInterval(this.checkT);
             this.tunnels?.closeAll();
             this.chan = null;
@@ -244,6 +252,11 @@ class Hub {
         this.checkT = setInterval(() => this.send({ type: 'check_assign' }), this.cfg.checkS * 1000);
         this.lorawan.claim();
         this.esphome.claim();
+        if (this.cfg.vpn === true && !this.vpn) {
+            const { Vpn } = require('./vpn');
+            this.vpn = new Vpn(this);
+            this.vpn.start();
+        }
         this.emit('connected');
     }
 
@@ -316,6 +329,8 @@ class Hub {
                 measure.run(m.jobs).then(recs => { if (recs.length) { this.send({ type: 'measure', v: 1, m: recs }); this.log(`measure: ${recs.length} records`); } });
                 return;
             case 'tun_open': return this.tunnels.onOpen(m);
+            case 'vpn_config': return this.vpn?.apply(m);
+            case 'vpn_revoke': return this.vpn?.revoke(m.id);
             case 'lora_frame': this.lora.onWs(m.hex, undefined, m); return;
             case 'lorawan_frame': this.lorawan.onWs(m); return;
             case 'lorawan_claimed': this.log(`LoRaWAN: the network delivers ${m.n} DevAddr to this hub`); return;

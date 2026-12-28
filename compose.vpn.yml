@@ -1,0 +1,9 @@
+services:
+  hub:
+    build:
+      context: .
+      target: vpn
+    image: sensmos-hub:vpn-local
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun

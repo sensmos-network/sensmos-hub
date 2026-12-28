@@ -14,6 +14,10 @@ host_network: true
 homeassistant_api: true
 init: false
 options:
+  vpn_enabled: false
+  vpn_lan: ""
+  vpn_port: 51820
+  vpn_external_port: 51820
   owner: ""
   pin: ""
   port: 80
@@ -24,6 +28,10 @@ options:
   meshtastic_track: ""
   outdoor_sensors: ""
 schema:
+  vpn_enabled: bool
+  vpn_lan: str?
+  vpn_port: port
+  vpn_external_port: int(0,65535)
   owner: match(^0x[0-9a-fA-F]{40}$)?
   pin: match(^[0-9]{6}$)?
   port: port

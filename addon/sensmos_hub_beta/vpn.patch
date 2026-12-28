@@ -1,0 +1,16 @@
+--- a/addon/sensmos_hub_beta/config.yaml
++++ b/addon/sensmos_hub_beta/config.yaml
+@@ -11,2 +11,6 @@
+ boot: auto
++privileged:
++  - NET_ADMIN
++devices:
++  - /dev/net/tun
+ host_network: true
+--- a/addon/sensmos_hub_beta/Dockerfile
++++ b/addon/sensmos_hub_beta/Dockerfile
+@@ -10,3 +10,4 @@
+ WORKDIR /app
++RUN apk add --no-cache wireguard-go wireguard-tools nftables
+ RUN npm install --omit=dev --no-audit --no-fund
+ COPY run.sh /run.sh
