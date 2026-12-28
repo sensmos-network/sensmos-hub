@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street climate · Sensmos Hub</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0a111c;--panel:#121e2c;--line:#2b3c4f;--muted:#a9bdd0;--accent:#69e0c3}
+body{margin:0;background:var(--bg);color:#eff5fc;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(880px,100% - 40px);margin:auto}
+header,.row,.actions{display:flex;align-items:center;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--line);font-weight:650}
+header span{margin-left:auto;color:var(--muted);font:13px monospace;letter-spacing:.07em}
+svg{color:var(--accent);width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,43px);line-height:1.15;letter-spacing:-.04em;margin:34px 0 12px}
+h1 small{color:var(--accent);font:600 13px system-ui;letter-spacing:.02em;vertical-align:middle;border:1px solid #32675e;border-radius:20px;padding:4px 10px}
+h2{font-size:20px;letter-spacing:-.02em}
+p{color:var(--muted);margin:7px 0;max-width:76ch}
+#login,section{margin:24px 0;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+#login{max-width:470px}
+input,select,button{padding:11px 13px;border:1px solid #42556a;border-radius:9px;font:inherit;min-width:0;max-width:100%}
+input,select{width:100%;background:#0b1521;color:inherit;text-overflow:ellipsis}
+select{margin-top:7px}
+button{background:var(--accent);border-color:transparent;color:#081d1c;font-weight:650;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.55}
+button:hover{filter:brightness(1.09)}
+button.secondary{color:#dae6ef;background:transparent;border-color:#485c70}
+:focus-visible{outline:3px solid #86bcff;outline-offset:3px}
+label{font-weight:550;display:block;font-size:15px}
+.row{margin-top:14px}
+#report{margin:30px 0 20px}
+#stamp,footer,.meta{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.datum{padding:16px;background:#102527;border:1px solid #264749;border-radius:12px;min-width:0}
+.datum strong{display:block;font-weight:600;color:var(--accent);font-size:25px;line-height:1.4;margin:4px 0;font-variant-numeric:tabular-nums}
+.local{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:24px}
+.local p{margin-bottom:0}
+.hint{font-size:14px;margin:17px 0 0}
+.actions{flex-wrap:wrap}
+#notice{color:var(--accent);font-weight:550}
+#notice.error,#problem{color:#ffc28c}
+footer{padding:18px 0 32px}
+@media(max-width:700px){
+ main,header{width:calc(100% - 32px)}
+ header{padding:16px 0}
+ h1{margin-top:24px}
+ .grid,.local{grid-template-columns:minmax(0,1fr);gap:14px}
+ section,#login{margin:18px 0;padding:18px}
+ #report .grid{gap:8px}
+ .datum{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 15px;column-gap:8px}
+ .datum strong{grid-column:2;grid-row:1/3;font-size:21px}
+ .meta{font-size:13px}
+ .actions button{flex:auto}
+ .row{flex-wrap:wrap}.row button{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 13 14 4l10 9M7 11v12h14V11M11 18a4.5 4.5 0 0 1 6 0M9 15a7.5 7.5 0 0 1 10 0M14 20h.01"/></svg>
+Sensmos Hub <span>LOCAL · HA</span>
+</header>
+<main>
+<h1>Street climate <small>Beta</small></h1>
+<p>Compare your outdoor sensors with hourly readings from nearby homes. You can also set a frost alert with just your own thermometer.</p>
+<form id="login">
+<label for="pin">Hub PIN</label>
+<div class="row"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="6 digits" required><button>Open settings</button></div>
+</form>
+<form id="settings" hidden>
+<div id="report" hidden>
+<h2>Nearby medians</h2>
+<p id="stamp"></p>
+<div class="grid" id="readings"></div>
+<p class="hint">Each reading needs at least three homes in the same grid cell, including your own if it contributed. Source level 3 means the readings came through Home Assistant.</p>
+</div>
+<section>
+<h2>Share hourly readings</h2>
+<p>Choose one outdoor sensor for each measurement you want to share. Only rounded hourly values leave the Hub through this feature.</p>
+<div class="grid">
+<label>Temperature<select id="temp_out"></select></label>
+<label>Rain counter (mm)<select id="rain_mm"></select></label>
+<label>PM2.5<select id="pm25"></select></label>
+</div>
+<p class="hint">Use a cumulative rain counter. The Hub calculates the hourly increase. These choices are separate from regular sensor sharing.</p>
+</section>
+<section class="local">
+<div><h2>Local frost alert</h2>
+<p>Home Assistant will notify you after 15 minutes below 1 °C. This works without nearby readings. This setting alone shares nothing.</p></div>
+<label>My thermometer<select id="frost"></select></label>
+</section>
+<div class="actions"><button>Save settings</button><button type="button" class="secondary" id="stop">Stop sharing</button></div>
+<p id="problem" role="alert"></p>
+</form>
+<p id="notice" role="status"></p>
+<footer>Changes apply to this Hub. Stopping hourly sharing keeps the local alert setting.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const labels = { temp_out: ['Temperature','°C'], rain_mm: ['Rain','mm'], pm25: ['PM2.5','µg/m³'] };
+const fields = [...Object.keys(labels),'frost'];
+let pin, saved;
+function show(s) {
+  saved = s.choice;
+  for (const id of fields) {
+    const select = el(id), options = s.options[id === 'frost' ? 'temp_out' : id];
+    select.replaceChildren(new Option(id === 'frost' ? 'Alert off' : 'Don’t share', ''));
+    const names = new Map();
+    for (const o of options) names.set(o.name, (names.get(o.name) || 0) + 1);
+    for (const o of options) {
+      const label = names.get(o.name) > 1 ? o.name + ' · ' + o.id : o.name || o.id;
+      select.add(new Option(label, o.id));
+    }
+    if (saved[id] && !options.some(o => o.id === saved[id])) select.add(new Option('Unavailable · ' + saved[id],saved[id]));
+    select.value = saved[id];
+  }
+  const sharing = Object.keys(labels).some(id => saved[id]);
+  el('report').hidden = !sharing;
+  el('stop').hidden = !sharing;
+  el('stamp').textContent = s.hour ? 'Hour starting ' + new Date(s.hour*1000).toISOString().slice(0,16).replace('T',' ') + ' UTC' :
+    'Waiting for an hourly result. Reopen this page after ten minutes past the hour.';
+  el('readings').replaceChildren();
+  for (const [id,[name,unit]] of Object.entries(labels)) {
+    const m = s.values[id], box = document.createElement('div'), value = document.createElement('strong'), meta = document.createElement('span');
+    box.className = 'datum'; meta.className = 'meta';
+    value.textContent = m ? m.value + ' ' + unit : '—';
+    meta.textContent = m ? m.sources + ' homes · Level ' + m.source_level : 'No result';
+    box.append(name,value,meta);
+    el('readings').append(box);
+  }
+  el('problem').textContent = s.write_error ? 'Could not update Home Assistant. The Hub will retry.' :
+    s.accepted === false ? 'Reading declined. Check your confirmed Hub location, visibility and open data settings.' : '';
+  el('settings').hidden = false;
+  el('login').hidden = true;
+  el('pin').value = '';
+}
+async function request(data) {
+  const notice = el('notice');
+  notice.className = '';
+  notice.textContent = '';
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  try {
+    const r = await fetch('/street-climate/settings', { method: data ? 'POST' : 'GET',
+      headers: { Authorization: 'Bearer ' + pin, 'Content-Type': 'application/json' },
+      body: data ? JSON.stringify(data) : undefined });
+    if (!r.ok) throw new Error(({400:'Check the sensor selection and try again.',403:'Check your Hub PIN.',
+      429:'Too many attempts. Try again later.',404:'Street climate is unavailable.'})[r.status] || 'Could not load or save settings.');
+    show(await r.json());
+    notice.textContent = data ? 'Settings saved on this Hub.' : '';
+  } catch (e) { notice.className = 'error'; notice.textContent = e.message; }
+  finally { document.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+el('login').onsubmit = e => { e.preventDefault(); pin = el('pin').value; request(); };
+el('settings').onsubmit = e => { e.preventDefault(); request(Object.fromEntries(fields.map(id => [id,el(id).value]))); };
+el('stop').onclick = () => request({frost:saved.frost});
+</script>
+</body>
+</html>

@@ -29,6 +29,7 @@ options:
   esphome_lora: ""
   meshtastic_track: ""
   outdoor_sensors: ""
+  street_climate_enabled: false
   guard_enabled: false
   guard_dns_enabled: false
   guard_dns_bind: ""
@@ -53,6 +54,7 @@ schema:
   esphome_lora: password?
   meshtastic_track: str?
   outdoor_sensors: str?
+  street_climate_enabled: bool
   guard_enabled: bool
   guard_dns_enabled: bool
   guard_dns_bind: str?

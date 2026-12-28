@@ -2,6 +2,11 @@ configuration:
   link_proof_enabled:
     name: Raport jakości łącza (beta)
     description: Jeśli serwer obsługuje raport, mierz ping i DNS co minutę i przesyłaj podsumowania co pięć minut.
+  street_climate_enabled:
+    name: Mikroklimat ulicy (beta)
+    description: >-
+      Gdy usługa jest dostępna, otwiera lokalną stronę /street-climate. Podaj PIN Huba i wybierz
+      czujniki zewnętrzne do udostępniania co godzinę lub ustaw lokalny alert przymrozku. Domyślnie lista jest pusta.
   guard_enabled:
     name: Strażnik sieci domowej
     description: Pasywny spis urządzeń i alerty o nowych urządzeniach.

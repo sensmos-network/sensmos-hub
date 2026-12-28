@@ -106,15 +106,7 @@ class HaLora {
         this.silent = new Set(Object.entries(lora.last || {}).filter(([, it]) => it && it.silent_sent).map(([k]) => k));
     }
 
-    async post(p, body) {
-        const r = await fetch(this.cfg.url + p, {
-            method: 'POST', body: JSON.stringify(body),
-            headers: { Authorization: `Bearer ${this.cfg.token}`, 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(this.timeoutMs),
-        });
-        if (r.status === 401 || r.status === 403) throw new Error(`HA rejected the token (${r.status})`);
-        if (!r.ok) throw new Error(`HA answered ${r.status}`);
-    }
+    post(p, body) { return require('./ha').post(this.cfg, p, body, this.timeoutMs); }
 
     async write(it, now = Math.floor(Date.now() / 1000)) {
         try {

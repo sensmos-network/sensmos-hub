@@ -32,7 +32,7 @@ function waiter() {
 }
 
 // Atrapa BE: POST /v1/register + WS /v1/ws z kanałem szyfrowanym po stronie serwera.
-function fakeBe() {
+function fakeBe({ streetClimate = false } = {}) {
     const beEcdh = crypto.createECDH('secp256k1');
     beEcdh.setPrivateKey(Buffer.from(V.be_priv, 'hex'));
     const devices = new Map();
@@ -65,7 +65,8 @@ function fakeBe() {
                 be.chan = new Channel(beEcdh, d.pub, Buffer.from(m.enonce, 'hex'), beNonce);
                 [be.chan.tx, be.chan.rx] = [be.chan.rx, be.chan.tx];
                 be.node = ws;
-                ws.send(JSON.stringify({ type: 'identified', status: 'ok', device_id: m.device_id, enonce: beNonce.toString('hex') }));
+                ws.send(JSON.stringify({ type: 'identified', status: 'ok', device_id: m.device_id, enonce: beNonce.toString('hex'),
+                    ...(streetClimate && m.capabilities?.street_climate ? { street_climate: true } : {}) }));
                 return;
             }
             const r = be.chan.open(Buffer.from(data));
@@ -94,9 +95,11 @@ test('E2E: rejestracja, kanał, measure, parowanie, tunel', async () => {
         assert.strictEqual(be.devices.get(hub.id.id).owner, OWNER);
         await new Promise((res, rej) => { hub.on('connected', res); setTimeout(() => rej(new Error('brak connected')), 5000); });
         assert.strictEqual(be.identify.proto, 2);
+        assert.strictEqual(be.identify.capabilities, undefined);
         assert.match(be.identify.firmware, /^hub-/);
         assert.strictEqual(be.identify.remote, undefined, 'niesparowany → bez remote');
         const ping = await be.until('ping');
+        assert.strictEqual(ping.street_climate, undefined);
         assert.strictEqual(ping.device_id, hub.id.id);
         await be.until('check_assign');
 
@@ -188,5 +191,57 @@ test('E2E: rejestracja, kanał, measure, parowanie, tunel', async () => {
         lanSrv.close();
         be.srv.close();
         await new Promise(r => setTimeout(r, 100));
+    }
+});
+
+test('Z30: HA → godzinowy ping przez szyfrowany WS → encje HA, bez pub.*, own.* i historii', { timeout: 10000 }, async t => {
+    const be = await fakeBe({ streetClimate: true });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-climate-'));
+    const states = [], realFetch = global.fetch;
+    t.mock.method(global, 'fetch', async (url, opts) => {
+        if (!url.startsWith('http://fake-ha/')) return realFetch(url, opts);
+        if (url.endsWith('/api/states')) return { ok: true, json: async () => [
+            { entity_id: 'sensor.balcony', state: '2.7', attributes: { device_class: 'temperature', unit_of_measurement: '°C' } },
+        ] };
+        states.push({ url, ...JSON.parse(opts.body) });
+        return { ok: true };
+    });
+    const hub = new Hub({ be: be.url, owner: OWNER, data: dir, port: 0, bePub: V.be_pub, pin: '123456',
+        ha: { url: 'http://fake-ha', token: 'test' }, haEveryS: 3600, loraHa: false, meshtastic: false,
+        streetClimate: true, mdns: false, pingS: 3600, checkS: 3600, log() {} });
+    try {
+        const connected = new Promise(resolve => hub.on('connected', resolve));
+        await hub.start();
+        await connected;
+        assert.deepStrictEqual(be.identify.capabilities, { street_climate: true });
+        assert.strictEqual((await be.until('ping')).street_climate, undefined);
+        assert.strictEqual(states.length, 0);
+        const url = 'http://127.0.0.1:' + hub.lan.address().port + '/street-climate/settings';
+        const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer 123456' },
+            body: JSON.stringify({ temp_out: 'sensor.balcony' }) });
+        assert.strictEqual(r.status, 200);
+        const hour = Date.UTC(2026, 11, 28, 12) / 1000;
+        for (const elapsed of [0, 300, 600, 3600]) {
+            hub.climate.clock = () => hour + elapsed;
+            await hub.ha.poll();
+        }
+        assert.strictEqual(hub.sendSensors(), 0);
+        assert.deepStrictEqual(hub.history.query({ hours: 1 }), []);
+        hub.ping();
+        assert.deepStrictEqual((await be.until('ping')).street_climate, { hour, values: { temp_out: 2.5 } });
+        hub.climate.clock = () => hour + 4200;
+        hub.ping();
+        assert.deepStrictEqual((await be.until('ping')).street_climate, { hour });
+        const received = new Promise(resolve => hub.on('message', msg => { if (msg.type === 'street_climate') resolve(); }));
+        be.send({ type: 'street_climate', hour, values: { pm25: { value: 7, sources: 3, source_level: 3 } } });
+        await received;
+        await hub.climate.writes;
+        const result = states.find(s => s.state === 7);
+        assert.ok(result.url.endsWith('/api/states/sensor.sensmos_street_pm25'));
+        assert.strictEqual(result.attributes.source_level, 3);
+        assert.strictEqual(result.attributes.sources, 3);
+    } finally {
+        hub.stop();
+        be.srv.close();
     }
 });

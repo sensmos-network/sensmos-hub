@@ -2,6 +2,11 @@ configuration:
   link_proof_enabled:
     name: Connection quality report (beta)
     description: If enabled on the server, sample ping and DNS every minute and upload five-minute summaries.
+  street_climate_enabled:
+    name: Street climate (beta)
+    description: >-
+      Enable the local /street-climate page when the service is available. Use your Hub PIN to select
+      outdoor sensors for hourly sharing or set up a local frost alert. Nothing is selected by default.
   guard_enabled:
     name: Home network guard
     description: Keep a passive inventory and report new devices.

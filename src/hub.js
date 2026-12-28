@@ -79,7 +79,14 @@ class Hub {
             const { Guard } = require('./guard');
             this.guard = new Guard(this.cfg, this.cfg.ha || ha.config(), this.log).start();
         }
+        const haCfg = this.cfg.ha || ha.config();
+        if (this.cfg.streetClimate === true && haCfg) {
+            const { StreetClimate } = require('./street_climate');
+            this.climate = new StreetClimate({ dir: this.cfg.data, cfg: haCfg,
+                scope: () => [this.id.id, this.cfg.owner?.toLowerCase(), this.cfg.be, haCfg.url] });
+        }
         this.lan = lan.start({ port: this.cfg.port, pin: this.pin, identity: this.id, pairing: this.pairing, firmware: FIRMWARE, owner: () => this.cfg.owner || '', onOwner: o => this.setOwner(o),
+            climate: this.climate,
             guard: this.guard,
             backup: () => this.backups?.status,
             sensors: () => this.ha?.snapshot() || null, shared: this.shared = new ha.Shared(this.cfg.data),
@@ -89,9 +96,9 @@ class Hub {
         // apka szuka noda po nazwie sensmos-<id>.local i mówi do portu 80 (jak do płytki)
         if (this.cfg.mdns !== false) this.mdns = mdns.start({ deviceId: this.id.id, port: this.lan.address().port, firmware: FIRMWARE, log: this.log });
         // Czujniki z Home Assistanta (tylko odczyt, lokalnie): add-on → API Supervisora, Docker → HUB_HA_URL + HUB_HA_TOKEN.
-        const haCfg = this.cfg.ha || ha.config();
         if (haCfg) {
-            this.ha = new ha.HaSensors({ cfg: haCfg, log: this.log, everyS: this.cfg.haEveryS || 60 }).start();
+            this.ha = new ha.HaSensors({ cfg: haCfg, log: this.log, everyS: this.cfg.haEveryS || 60,
+                onPoll: this.climate && (list => this.climate.poll(list)) }).start();
             // Ramki LoRa jako czujniki w HA (sensor.sensmos_lora_*), bez integracji z HACS. HUB_LORA_HA=0 wyłącza.
             if (this.cfg.loraHa !== false) this.haLora = new HaLora({ cfg: haCfg, lora: this.lora, log: this.log, everyS: this.cfg.loraHaEveryS || 300 }).start();
             // Most Meshtastic (POST /meshtastic) → sensor.meshtastic_* i zdarzenie sensmos_meshtastic_message. HUB_MESHTASTIC=0 wyłącza.
@@ -188,9 +195,10 @@ class Hub {
             ws.send(JSON.stringify({
                 type: 'identify', device_id: this.id.id, timestamp: ts, msg, signature: this.id.sign(msg),
                 enc: 1, enonce: hubNonce.toString('hex'), firmware: FIRMWARE, proto: 2,
-                ...(this.cfg.backup || this.cfg.linkProof === true ? { capabilities: {
+                ...(this.cfg.backup || this.cfg.linkProof === true || this.climate ? { capabilities: {
                     ...(this.cfg.backup ? { ha_backup: true } : {}),
                     ...(this.cfg.linkProof === true ? { link_proof: true } : {}),
+                    ...(this.climate ? { street_climate: true } : {}),
                 } } : {}),
                 ...(this.pairing.has() ? { remote: 1 } : {}),
                 chip: `hub ${os.platform()}-${os.arch()} node${process.versions.node}`,
@@ -229,6 +237,7 @@ class Hub {
     }
 
     onClose() {
+        this.climate?.connect(false);
         this.backups?.stop();
         this.backups = null;
         {
@@ -262,6 +271,7 @@ class Hub {
         this.backoffS = this.cfg.backoffS;
         this.log(`connected to ${this.cfg.be} as ${this.id.id.slice(0, 16)}… (${FIRMWARE}${this.pairing.has() ? ', paired' : ', not paired'})`);
         this.configureLinkProof(m);
+        this.climate?.connect(m.street_climate === true);
         this.ping();
         this.pingT = setInterval(() => this.ping(), this.cfg.pingS * 1000);
         this.send({ type: 'check_assign' });
@@ -324,8 +334,10 @@ class Hub {
     ping() {
         const free = Math.min(os.freemem(), 2147483647);
         const windows = this.linkProof?.batch();
+        const packet = this.climate?.packet();
         this.send({ type: 'ping', device_id: this.id.id, free, largest: free,
             ...(windows?.length ? { link_proof: windows } : {}),
+            ...(packet ? { street_climate: packet } : {}),
             ...(this.guard ? { guard: this.guard.report() } : {}) });
     }
 
@@ -359,6 +371,7 @@ class Hub {
         this.emit('message', m);
         if (this.debug && m.type !== 'check_jobs') this.log('BE →', m.type);
         switch (m.type) {
+            case 'street_climate': return this.climate?.receive(m);
             case 'check_jobs':
                 measure.run(m.jobs).then(recs => { if (recs.length) { this.send({ type: 'measure', v: 1, m: recs }); this.log(`measure: ${recs.length} records`); } });
                 return;

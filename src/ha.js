@@ -2,7 +2,7 @@
 // czyta to, co HA już zna (ESPHome, Zigbee, MQTT…), przez REST API HA, tylko do odczytu.
 //   add-on HA: wbudowane API Supervisora (SUPERVISOR_TOKEN, `homeassistant_api: true` w config.yaml)
 //   Docker:    HUB_HA_URL (np. http://192.168.1.10:8123) + HUB_HA_TOKEN (long-lived token z profilu HA)
-// Na tym etapie nic nie wychodzi do sieci Sensmos — wybór i wysyłka to kolejne tematy.
+// Zwykłe udostępnianie (Shared) i godzinowe podsumowania (street_climate.js) mają osobne zgody.
 const DOMAINS = ['sensor', 'binary_sensor'];
 const SKIP_STATES = new Set(['unknown', 'unavailable', '']);
 
@@ -48,7 +48,8 @@ async function fetchSensors(cfg, { timeoutMs = 8000 } = {}) {
 // Odczyt co `everyS` sekund. Log tylko przy zmianie obrazu (pierwszy odczyt, inna liczba czujników, błąd/powrót),
 // żeby nie zalać bufora zdarzeń tym samym co minutę.
 class HaSensors {
-    constructor({ cfg, log, everyS = 60 }) {
+    constructor({ cfg, log, everyS = 60, onPoll }) {
+        this.onPoll = onPoll;
         this.cfg = cfg; this.log = log; this.everyS = everyS;
         this.sensors = []; this.at = null; this.error = null; this.lastSig = '';
     }
@@ -67,6 +68,7 @@ class HaSensors {
             if (this.error !== e.message) this.log(`HA: ${e.message} — sensors unavailable, retrying every ${this.everyS} s`);
             this.error = e.message;
         }
+        this.onPoll?.(this.error ? null : this.sensors);
         return this.sensors;
     }
 
@@ -156,15 +158,24 @@ function toEntities(sensors, isShared, isOutdoor = outdoorRule('')) {
     return out;
 }
 
-// Powiadomienie w HA (persistent_notification) — PIN dla apki przy pierwszym starcie dodatku.
-async function callService(cfg, service, data, { timeoutMs = 8000 } = {}) {
-    const r = await fetch(`${cfg.url}/api/services/persistent_notification/${service}`, {
+// Wspólny zapis stanów i zdarzeń w HA (REST Supervisora lub token właściciela).
+function requestPost(cfg, path, data, timeoutMs = 8000) {
+    return fetch(cfg.url + path, {
         method: 'POST', headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(data), signal: AbortSignal.timeout(timeoutMs),
     });
+}
+async function post(cfg, path, data, timeoutMs) {
+    const r = await requestPost(cfg, path, data, timeoutMs);
+    if (r.status === 401 || r.status === 403) throw new Error(`HA rejected the token (${r.status})`);
+    if (!r.ok) throw new Error(`HA answered ${r.status}`);
+}
+// Powiadomienie w HA (persistent_notification) — PIN dla apki i lokalny przymrozek.
+async function callService(cfg, service, data, { timeoutMs = 8000 } = {}) {
+    const r = await requestPost(cfg, '/api/services/persistent_notification/' + service, data, timeoutMs);
     if (!r.ok) throw new Error(`HA answered ${r.status}`);
 }
 const notify = (cfg, { notification_id, title, message }) => callService(cfg, 'create', { notification_id, title, message });
 const dismiss = (cfg, notification_id) => callService(cfg, 'dismiss', { notification_id });
 
-module.exports = { config, toSensor, fetchSensors, HaSensors, Shared, toEntities, outdoorRule, NATIVE, notify, dismiss };
+module.exports = { config, toSensor, fetchSensors, HaSensors, Shared, toEntities, outdoorRule, nativeValue, NATIVE, post, notify, dismiss };

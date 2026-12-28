@@ -13,6 +13,7 @@ const cfg = {
     be: process.env.HUB_BE || 'https://sensmos.com',
     backup: require('./backup').config(),
     linkProof: /^(1|true|yes)$/i.test(process.env.HUB_LINK_PROOF_ENABLED || ''),
+    streetClimate: /^(1|true|yes)$/i.test(process.env.HUB_STREET_CLIMATE_ENABLED || ''),
     owner: (process.env.HUB_OWNER || '').trim(),
     vpn: /^(1|true|yes)$/i.test(process.env.HUB_VPN_ENABLED || ''),
     vpnLan: process.env.HUB_VPN_LAN,
