@@ -1311,7 +1311,7 @@
       "auto_check": {
         "component": "hub",
         "package": true,
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "events_any": [
           "atest LAN podpisany"
         ]
@@ -1368,7 +1368,7 @@
       "auto_check": {
         "component": "hub",
         "package": true,
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "events_any": [
           "czujniki do sieci",
           "sensors to network"
@@ -1425,7 +1425,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "LoRa: ramka sub",
@@ -1483,7 +1483,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "owner set from the app"
@@ -1603,7 +1603,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "went silent"
@@ -1671,7 +1671,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "Meshtastic: node"
@@ -1726,7 +1726,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "LoRa: frame sub 19"
@@ -1781,7 +1781,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "LoRa: frame sub 23"
@@ -1839,7 +1839,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "ESPHome LoRa: "
@@ -1896,7 +1896,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "LoRa: frame sub 30"
@@ -2007,7 +2007,7 @@
       },
       "auto_check": {
         "component": "hub",
-        "version_prefix": "hub-0.2",
+        "version_prefix": "hub-0.",
         "package": true,
         "events_any": [
           "attestation signed"
