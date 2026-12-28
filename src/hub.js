@@ -81,6 +81,7 @@ class Hub {
         }
         this.lan = lan.start({ port: this.cfg.port, pin: this.pin, identity: this.id, pairing: this.pairing, firmware: FIRMWARE, owner: () => this.cfg.owner || '', onOwner: o => this.setOwner(o),
             guard: this.guard,
+            backup: () => this.backups?.status,
             sensors: () => this.ha?.snapshot() || null, shared: this.shared = new ha.Shared(this.cfg.data),
             data: () => this.dataView(), lora: this.lora, mesh: { ingest: m => (this.mesh ? this.mesh.ingest(m) : { error: 'no Home Assistant access' }) }, connected: () => !!this.chan, history: this.history = new History(this.cfg.data, { log: this.log }),
             log: this.log, onPairingChange: () => this.ws?.close() });
@@ -139,6 +140,7 @@ class Hub {
     stop() {
         this.stopping = true;
         this.vpn?.stop();
+        this.backups?.stop();
         clearTimeout(this.retryT);
         this.tunnels?.closeAll();
         this.ws?.close();
@@ -185,6 +187,7 @@ class Hub {
             ws.send(JSON.stringify({
                 type: 'identify', device_id: this.id.id, timestamp: ts, msg, signature: this.id.sign(msg),
                 enc: 1, enonce: hubNonce.toString('hex'), firmware: FIRMWARE, proto: 2,
+                ...(this.cfg.backup ? { capabilities: { ha_backup: true } } : {}),
                 ...(this.pairing.has() ? { remote: 1 } : {}),
                 chip: `hub ${os.platform()}-${os.arch()} node${process.versions.node}`,
             }));
@@ -222,6 +225,8 @@ class Hub {
     }
 
     onClose() {
+        this.backups?.stop();
+        this.backups = null;
         {
             this.vpn?.stop();
             this.vpn = null;
@@ -262,6 +267,11 @@ class Hub {
             const { Vpn } = require('./vpn');
             this.vpn = new Vpn(this);
             this.vpn.start();
+        }
+        if (this.cfg.backup && m.ha_backup === true && !this.backups && !this.stopping) {
+            const { Backups } = require('./backup');
+            this.backups = new Backups({ be: this.cfg.be, identity: this.id, owner: this.cfg.owner,
+                options: this.cfg.backup, log: this.log }).start();
         }
         this.emit('connected');
     }

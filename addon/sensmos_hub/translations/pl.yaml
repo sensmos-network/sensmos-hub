@@ -17,6 +17,15 @@ configuration:
   guard_dns_block:
     name: Blokowane domeny
     description: Domeny po przecinku. Filtr obejmuje także ich subdomeny.
+  backup_enabled:
+    name: Wysyłaj kopie Home Assistanta do Store
+    description: Hub szyfruje najnowsze archiwum u Ciebie i wysyła je do Twojego pakietu Store. Najpierw potwierdź Hub i otwórz Store w aplikacji na telefonie.
+  backup_time:
+    name: Codzienna kontrola (UTC)
+    description: Podaj godzinę w formacie HH:MM. Wybierz porę po zakończeniu tworzenia kopii przez Home Assistanta.
+  backup_keep:
+    name: Liczba kopii w Store
+    description: Po udanej wysyłce starsze kopie z tego Huba znikają ze Store. Lokalne kopie pozostają w Home Assistancie.
   owner:
     name: Adres portfela (opcjonalnie)
     description: >-

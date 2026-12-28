@@ -12,6 +12,8 @@ boot: auto
 host_network: true
 # czujniki z HA (odczyt stanów, src/ha.js) i zapis czujników LoRa sensor.sensmos_lora_* (src/ha_lora.js) przez API Supervisora
 homeassistant_api: true
+hassio_api: true
+hassio_role: backup
 init: false
 options:
   vpn_enabled: false
@@ -33,6 +35,9 @@ options:
   guard_dns_clients: ""
   guard_dns_upstream: ""
   guard_dns_block: ""
+  backup_enabled: false
+  backup_time: "03:00"
+  backup_keep: 7
 schema:
   vpn_enabled: bool
   vpn_lan: str?
@@ -53,3 +58,6 @@ schema:
   guard_dns_clients: str?
   guard_dns_upstream: str?
   guard_dns_block: str?
+  backup_enabled: bool
+  backup_time: match(^([01][0-9]|2[0-3]):[0-5][0-9]$)
+  backup_keep: int(1,365)

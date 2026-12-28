@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Assistant backups · Sensmos Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1018;color:#edf4fa;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(100% - 40px,750px);margin:auto}
+header{display:flex;align-items:center;gap:12px;padding:24px 0;border-bottom:1px solid #293444;font-weight:650}
+svg{color:#50dfc9;width:26px;height:26px}
+small{margin-left:auto;color:#99aec4;font:13px monospace}
+h1{font-size:clamp(28px,5vw,39px);line-height:1.16;letter-spacing:-.04em;margin:48px 0 24px}
+section,form{background:#121d2a;border:1px solid #29394c;border-radius:16px;padding:26px}
+h2{font-size:21px;margin:0;color:#50dfc9}
+[data-state=error] h2,#error{color:#ffbe83}
+p{margin:10px 0 0;color:#bbcbdc;max-width:62ch}
+dl{margin:26px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:22px;border-top:1px solid #314052;padding-top:22px}
+dt{color:#99aec4;font-size:14px}
+dd{margin:4px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+input,button{padding:10px 14px;border:1px solid #405369;border-radius:9px;font:inherit}
+input{background:#0a1018;color:inherit;width:100%;min-width:0}
+button{background:#50dfc9;border-color:transparent;font-weight:650;color:#0a1018;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.6}
+.row{display:flex;gap:10px;margin-top:12px}
+footer{padding:20px 2px;color:#99aec4;font-size:14px}
+@media(max-width:520px){h1{margin-top:32px}section,form{padding:19px}dl{grid-template-columns:1fr;gap:14px}small{font-size:12px}.row{flex-wrap:wrap}button{width:100%}}
+</style>
+<header>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 13V6l8-4 8 4v7c0 4-5 8-8 9-3-1-8-5-8-9Z"/><path d="m8 12 3 3 5-6"/></svg>
+Sensmos Hub <small>LOCAL · STORE</small>
+</header>
+<main>
+<h1>Home Assistant backups</h1>
+<form>
+<label for="pin">Enter your Hub PIN to check the latest backup.</label>
+<div class="row"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required><button>Check status</button></div>
+<p id="error" role="alert"></p>
+</form>
+<section hidden aria-live="polite">
+<h2></h2>
+<p id="note"></p>
+<dl>
+<div><dt>Last successful upload</dt><dd id="last"></dd></div>
+<div><dt>Encrypted size</dt><dd id="size"></dd></div>
+<div><dt>Daily check</dt><dd id="time"></dd></div>
+<div><dt>Backups to keep in Store</dt><dd id="keep"></dd></div>
+</dl>
+</section>
+<footer>Open the archive in the Sensmos app or paired desktop client. Keep your Home Assistant recovery key for the restore.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const form = document.querySelector('form'), panel = document.querySelector('section');
+const labels = {waiting:'Waiting for the daily check',checking:'Checking Store',reading:'Looking for a backup',
+  encrypting:'Encrypting locally',sending:'Uploading to Store',saved:'Backup saved in Store',
+  unchanged:'No newer archive found',error:'Backup needs attention'};
+form.onsubmit = async event => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    const response = await fetch('/backup/status', { headers: { Authorization: 'Bearer ' + el('pin').value } });
+    if (!response.ok) {
+      el('error').textContent = response.status === 403 ? 'Check your Hub PIN.' :
+        response.status === 429 ? 'Too many attempts. Try again later.' : 'Backup status unavailable.';
+      return;
+    }
+    const s = await response.json();
+    panel.dataset.state = s.state;
+    panel.querySelector('h2').textContent = labels[s.state];
+    el('note').textContent = s.error || s.via + ' · The Hub encrypts the archive and its name before upload.';
+    el('time').textContent = s.time + ' UTC';
+    el('keep').textContent = s.keep;
+    el('last').textContent = s.last ? new Date(s.last).toISOString().slice(0,16).replace('T',' ') + ' UTC' : 'No upload recorded';
+    el('size').textContent = s.bytes ? (s.bytes / 1048576).toFixed(1) + ' MiB' : '—';
+    panel.hidden = false;
+    form.hidden = true;
+  } catch { el('error').textContent = 'Could not reach the Hub.'; }
+  finally { el('pin').value = ''; button.disabled = false; }
+};
+</script>
+</html>

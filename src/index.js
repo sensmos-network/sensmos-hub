@@ -11,6 +11,7 @@ const cfg = {
     guardDnsUpstream: process.env.HUB_GUARD_DNS_UPSTREAM,
     guardDnsBlock: process.env.HUB_GUARD_DNS_BLOCK,
     be: process.env.HUB_BE || 'https://sensmos.com',
+    backup: require('./backup').config(),
     owner: (process.env.HUB_OWNER || '').trim(),
     vpn: /^(1|true|yes)$/i.test(process.env.HUB_VPN_ENABLED || ''),
     vpnLan: process.env.HUB_VPN_LAN,

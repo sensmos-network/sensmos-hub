@@ -8,7 +8,7 @@ const hubAttest = require('./attest');
 
 const LOCK_AFTER = 5, LOCK_MS = 30_000;
 
-function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors, shared, data, history, lora, mesh, guard, connected, log, onPairingChange }) {
+function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors, shared, data, history, lora, mesh, guard, connected, log, onPairingChange, backup }) {
     const ownerOf = () => String((typeof owner === 'function' ? owner() : owner) || '').toLowerCase();
     const tries = new Map();   // adres → { fails, lockUntil }: blokada per nadawca, nie dla całego LAN-u
     const json = (res, code, obj) => {
@@ -47,6 +47,16 @@ function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors
             res.setHeader('Cache-Control', 'no-store');
             if (!checkPin(req, res)) return;
             return json(res, 200, guard.inventory());
+        }
+        if (req.method === 'GET' && (url === '/backup' || url === '/backup/status') && backup?.()) {
+            res.setHeader('Cache-Control', 'no-store');
+            if (url === '/backup/status') {
+                if (!checkPin(req, res)) return;
+                return json(res, 200, backup());
+            }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY',
+                'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'" });
+            return res.end(require('fs').readFileSync(require('path').join(__dirname, 'backup.html')));
         }
         if (url === '/config' && req.method === 'GET') {
             if (!checkPin(req, res)) return;

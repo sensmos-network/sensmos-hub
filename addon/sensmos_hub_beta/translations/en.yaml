@@ -28,6 +28,15 @@ configuration:
   guard_dns_block:
     name: Blocked domains
     description: Comma-separated domains. Subdomains are blocked too.
+  backup_enabled:
+    name: Send Home Assistant backups to Store
+    description: Encrypt the latest available archive locally and upload it to your existing Store package. Confirm the Hub and open Store in the phone app first.
+  backup_time:
+    name: Daily check (UTC)
+    description: Use HH:MM and choose a time after Home Assistant finishes its backup.
+  backup_keep:
+    name: Backups to keep in Store
+    description: After a successful upload, older archives from this Hub are removed from Store. Local backups stay in Home Assistant.
   owner:
     name: Wallet address (optional)
     description: >-
