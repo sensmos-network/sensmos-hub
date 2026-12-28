@@ -38,6 +38,19 @@ test('dekod: odrzucenia', () => {
     assert.strictEqual(L.decode(bad, 'a1b2c3d4', null, true).err, 'crc');
 });
 
+test('DRILL: nawet przy otwartym odbiorze nie ma kwitu, wpisu ani zdarzenia HA', () => {
+    const sent = [], received = [];
+    const lo = new L.Lora({ dir: tmp(), deviceId: DEV, send: m => sent.push(m) });
+    lo.configure({ open: true });
+    lo.onFrame(m => received.push(m));
+    const hex = 'e0054452494c4c' + 'ab'.repeat(16);
+    assert.strictEqual(lo.onWs(hex, 123, { rx: 'abcdef90' }), null);
+    assert.deepStrictEqual([sent, received, lo.inbox().frames.items], [[], [], []]);
+    assert.ok(lo.onWs(V_OPEN, 124));
+    assert.strictEqual(sent.length, 1);
+    assert.strictEqual(received.length, 1);
+});
+
 test('Lora: kwit, powtórka, ring, stan na dysku bez frazy', () => {
     const dir = tmp(), sent = [], logs = [];
     const lo = new L.Lora({ dir, deviceId: DEV, log: m => logs.push(m), send: o => sent.push(o) });
