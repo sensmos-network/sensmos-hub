@@ -1,4 +1,7 @@
 configuration:
+  link_proof_enabled:
+    name: Connection quality report (beta)
+    description: If enabled on the server, sample ping and DNS every minute and upload five-minute summaries.
   vpn_enabled:
     name: WireGuard VPN
     description: Requires the VPN build, TUN and network administration permissions. Only for your own devices.

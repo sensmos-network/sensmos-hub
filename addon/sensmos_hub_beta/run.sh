@@ -12,6 +12,7 @@ export HUB_ESPHOME_LORA="$(opt esphome_lora)"
 export HUB_MESHTASTIC_TRACK="$(opt meshtastic_track)"
 export HUB_OUTDOOR="$(opt outdoor_sensors)"
 export HUB_BACKUP_ENABLED="$(opt backup_enabled)"
+export HUB_LINK_PROOF_ENABLED="$(opt link_proof_enabled)"
 export HUB_BACKUP_TIME="$(opt backup_time)"
 export HUB_BACKUP_KEEP="$(opt backup_keep)"
 export HUB_DATA=/data

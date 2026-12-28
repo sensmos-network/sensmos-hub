@@ -139,6 +139,7 @@ class Hub {
 
     stop() {
         this.stopping = true;
+        this.linkProof?.stop();
         this.vpn?.stop();
         this.backups?.stop();
         clearTimeout(this.retryT);
@@ -187,7 +188,10 @@ class Hub {
             ws.send(JSON.stringify({
                 type: 'identify', device_id: this.id.id, timestamp: ts, msg, signature: this.id.sign(msg),
                 enc: 1, enonce: hubNonce.toString('hex'), firmware: FIRMWARE, proto: 2,
-                ...(this.cfg.backup ? { capabilities: { ha_backup: true } } : {}),
+                ...(this.cfg.backup || this.cfg.linkProof === true ? { capabilities: {
+                    ...(this.cfg.backup ? { ha_backup: true } : {}),
+                    ...(this.cfg.linkProof === true ? { link_proof: true } : {}),
+                } } : {}),
                 ...(this.pairing.has() ? { remote: 1 } : {}),
                 chip: `hub ${os.platform()}-${os.arch()} node${process.versions.node}`,
             }));
@@ -257,6 +261,7 @@ class Hub {
         this.chan = new Channel(this.id.ecdh, Buffer.from(this.cfg.bePub, 'hex'), hubNonce, Buffer.from(m.enonce, 'hex'));
         this.backoffS = this.cfg.backoffS;
         this.log(`connected to ${this.cfg.be} as ${this.id.id.slice(0, 16)}… (${FIRMWARE}${this.pairing.has() ? ', paired' : ', not paired'})`);
+        this.configureLinkProof(m);
         this.ping();
         this.pingT = setInterval(() => this.ping(), this.cfg.pingS * 1000);
         this.send({ type: 'check_assign' });
@@ -306,9 +311,21 @@ class Hub {
         };
     }
 
+    configureLinkProof(m) {
+        if (this.cfg.linkProof === true && m.link_proof === true && !this.stopping) {
+            const { LinkProof } = require('./link_proof');
+            this.linkProof ||= new LinkProof().start();
+        } else if (this.linkProof) {
+            this.linkProof.stop();
+            this.linkProof = null;
+        }
+    }
+
     ping() {
         const free = Math.min(os.freemem(), 2147483647);
+        const windows = this.linkProof?.batch();
         this.send({ type: 'ping', device_id: this.id.id, free, largest: free,
+            ...(windows?.length ? { link_proof: windows } : {}),
             ...(this.guard ? { guard: this.guard.report() } : {}) });
     }
 
@@ -364,6 +381,7 @@ class Hub {
             case 'message': this.log('message:', JSON.stringify(m).slice(0, 200)); return;
             case 'attest_req': return this.onAttestReq(m);
             case 'guard_ack': return this.guard?.ack(m.event);
+            case 'link_proof_ack': return this.linkProof?.ack(m.slot);
             default:
                 if (this.debug) this.log('BE →', m.type, JSON.stringify(m).slice(0, 300));
                 else if (!QUIET.has(m.type) && !this.seen.has(m.type)) { this.seen.add(m.type); this.log('unhandled type from backend:', m.type); }

@@ -1,4 +1,7 @@
 configuration:
+  link_proof_enabled:
+    name: Connection quality report (beta)
+    description: If enabled on the server, sample ping and DNS every minute and upload five-minute summaries.
   guard_enabled:
     name: Home network guard
     description: Keep a passive inventory and report new devices.

@@ -1,4 +1,7 @@
 configuration:
+  link_proof_enabled:
+    name: Raport jakości łącza (beta)
+    description: Jeśli serwer obsługuje raport, mierz ping i DNS co minutę i przesyłaj podsumowania co pięć minut.
   guard_enabled:
     name: Strażnik sieci domowej
     description: Pasywny spis urządzeń i alerty o nowych urządzeniach.

@@ -1,4 +1,7 @@
 configuration:
+  link_proof_enabled:
+    name: Raport jakości łącza (beta)
+    description: Jeśli serwer obsługuje raport, mierz ping i DNS co minutę i przesyłaj podsumowania co pięć minut.
   vpn_enabled:
     name: VPN WireGuard
     description: Wymaga wariantu VPN, urządzenia TUN i uprawnień do zarządzania siecią. Tylko dla Twoich urządzeń.

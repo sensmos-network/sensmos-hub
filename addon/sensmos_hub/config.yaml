@@ -32,6 +32,7 @@ options:
   guard_dns_upstream: ""
   guard_dns_block: ""
   backup_enabled: false
+  link_proof_enabled: false
   backup_time: "03:00"
   backup_keep: 7
 schema:
@@ -51,5 +52,6 @@ schema:
   guard_dns_upstream: str?
   guard_dns_block: str?
   backup_enabled: bool
+  link_proof_enabled: bool
   backup_time: match(^([01][0-9]|2[0-3]):[0-5][0-9]$)
   backup_keep: int(1,365)
