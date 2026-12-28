@@ -1262,6 +1262,182 @@
       }
     },
     {
+      "id": "fw-119-ota",
+      "component": "fw",
+      "min_version": "1.19",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.19 (measurement campaigns, RGB status LED, live USB port while connecting, beta): OTA there and back",
+        "pl": "Firmware 1.19 (kampanie pomiarowe, dioda RGB stanu, port USB żywy w trakcie łączenia, beta): OTA tam i z powrotem",
+        "de": "Firmware 1.19 (Messkampagnen, RGB-Status-LED, USB-Port beim Verbinden ansprechbar, Beta): OTA hin und zurück",
+        "pt": "Firmware 1.19 (campanhas de medição, LED RGB de estado, porta USB ativa durante a conexão, beta): OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.19. The node updates and reports 1.19; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.19 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online, który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.19. Nod aktualizuje się i zgłasza 1.19; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.19.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online, der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.19 ein. Der Node aktualisiert und meldet 1.19; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.19.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.19. O node atualiza e reporta 1.19; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.19 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.19, then the previous version, then 1.19 again, each time staying online.",
+        "pl": "Nod zgłasza 1.19, potem poprzednią wersję, potem znów 1.19, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.19, dann die vorherige Version, dann wieder 1.19 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.19, depois a versão anterior, depois 1.19 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.19",
+        "device_online": true,
+        "ota_version": "1.19",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-119-lora-ota",
+      "component": "fw",
+      "min_version": "1.19-lora2",
+      "hardware": {
+        "esp32": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.19 on a LoRa node: OTA there and back",
+        "pl": "Firmware 1.19 na nodzie z LoRa: OTA tam i z powrotem",
+        "de": "Firmware 1.19 auf einem LoRa-Node: OTA hin und zurück",
+        "pt": "Firmware 1.19 em um node LoRa: OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node with an SX1262 LoRa radio (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; SX1276 boards do not take this image) that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.19-lora2. The node updates and reports 1.19-lora2; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.19-lora2 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online z radiem LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; płytki z SX1276 tego obrazu nie biorą), który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.19-lora2. Nod aktualizuje się i zgłasza 1.19-lora2; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.19-lora2.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online mit SX1262-LoRa-Funk (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; Boards mit SX1276 nehmen dieses Image nicht), der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.19-lora2 ein. Der Node aktualisiert und meldet 1.19-lora2; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.19-lora2.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online com rádio LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; placas com SX1276 não recebem esta imagem) que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.19-lora2. O node atualiza e reporta 1.19-lora2; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.19-lora2 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.19-lora2, then the previous version, then 1.19-lora2 again, each time staying online.",
+        "pl": "Nod zgłasza 1.19-lora2, potem poprzednią wersję, potem znów 1.19-lora2, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.19-lora2, dann die vorherige Version, dann wieder 1.19-lora2 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.19-lora2, depois a versão anterior, depois 1.19-lora2 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.19-lora",
+        "device_online": true,
+        "lora": true,
+        "ota_version": "1.19-lora2",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-119-led",
+      "component": "fw",
+      "min_version": "1.19",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-02-28T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.19 beta: RGB status LED on an ESP32-S3 board (colours and set_led)",
+        "pl": "Firmware 1.19 beta: dioda RGB stanu na płytce ESP32-S3 (kolory i set_led)",
+        "de": "Firmware 1.19 Beta: RGB-Status-LED auf einem ESP32-S3-Board (Farben und set_led)",
+        "pt": "Firmware 1.19 beta: LED RGB de estado numa placa ESP32-S3 (cores e set_led)"
+      },
+      "steps": {
+        "en": [
+          "You need your own ESP32-S3 node with a built-in WS2812 RGB LED on GPIO48 (ESP32-S3 DevKit style, esp32s3 or esp32s3-n16r8 image, no LoRa) and a computer with a USB serial terminal at 115200 baud. Make sure nothing else is wired to GPIO48.",
+          "Bring the node from 1.18 to 1.19 with the fw-119-ota scenario (OTA 1.19, back to 1.18, 1.19 again). While the node runs 1.19 and downloads the way back to 1.18, the LED pulses purple. On 1.18 the LED stays dark and get_info has no \"led\" field.",
+          "After the loop, on 1.19: send {\"cmd\":\"get_info\"} and check \"led\":\"on\" and \"firmware\":\"1.19\". With the node online you should see a short green flash every 5 s.",
+          "On a test router, cut the internet uplink for a moment and keep Wi-Fi on: the LED turns steady yellow (it may blink red first). Then switch the access point off for a moment: the LED blinks orange; after reconnecting the green flashes come back.",
+          "Send {\"cmd\":\"set_led\",\"led\":\"dim\"}, then {\"cmd\":\"set_led\",\"led\":\"off\"}, and check get_info after each: the LED gets dimmer, then goes dark. Send {\"cmd\":\"set_led\",\"led\":\"bad\"}: the answer contains invalid_led and the setting stays off. Restore your preferred brightness.",
+          "Report the result: Works if all colours matched, Not working with the step, what the LED did and your board model. Do not paste full get_info output, Wi-Fi data or tokens."
+        ],
+        "pl": [
+          "Potrzebujesz własnego noda ESP32-S3 z wbudowaną diodą RGB WS2812 na GPIO48 (płytka typu ESP32-S3 DevKit, obraz esp32s3 albo esp32s3-n16r8, bez LoRa) i komputera z terminalem USB 115200 bodów. Upewnij się, że do GPIO48 nic innego nie jest podłączone.",
+          "Przeprowadź noda z 1.18 na 1.19 scenariuszem fw-119-ota (OTA 1.19, powrót na 1.18, znów 1.19). Gdy nod działa na 1.19 i pobiera powrót na 1.18, dioda pulsuje na fioletowo. Na 1.18 dioda jest ciemna, a get_info nie ma pola \"led\".",
+          "Po kółku, na 1.19: wyślij {\"cmd\":\"get_info\"} i sprawdź \"led\":\"on\" oraz \"firmware\":\"1.19\". Przy nodzie online widać krótki zielony błysk co 5 s.",
+          "Na testowym routerze odetnij na chwilę wyjście do internetu, zostawiając Wi-Fi: dioda świeci stale na żółto (najpierw może mignąć na czerwono). Potem na chwilę wyłącz punkt dostępowy: dioda miga na pomarańczowo; po ponownym połączeniu wracają zielone błyski.",
+          "Wyślij {\"cmd\":\"set_led\",\"led\":\"dim\"}, potem {\"cmd\":\"set_led\",\"led\":\"off\"} i po każdej zmianie sprawdź get_info: dioda przygasa, potem gaśnie. Wyślij {\"cmd\":\"set_led\",\"led\":\"bad\"}: odpowiedź zawiera invalid_led, a nastawa zostaje off. Przywróć wybraną jasność.",
+          "Zgłoś wynik: Działa, jeśli wszystkie kolory się zgadzały, Nie działa z krokiem, zachowaniem diody i modelem płytki. Nie wklejaj pełnego get_info, danych Wi-Fi ani tokenów."
+        ],
+        "de": [
+          "Du brauchst einen eigenen ESP32-S3-Node mit eingebauter WS2812-RGB-LED an GPIO48 (Board im Stil ESP32-S3 DevKit, Image esp32s3 oder esp32s3-n16r8, ohne LoRa) und einen Computer mit USB-Seriell-Terminal bei 115200 Baud. Stelle sicher, dass an GPIO48 nichts anderes hängt.",
+          "Bring den Node mit dem Szenario fw-119-ota von 1.18 auf 1.19 (OTA 1.19, zurück auf 1.18, wieder 1.19). Während der Node auf 1.19 läuft und den Rückweg auf 1.18 lädt, pulsiert die LED lila. Auf 1.18 bleibt die LED dunkel und get_info hat kein Feld \"led\".",
+          "Nach der Schleife, auf 1.19: sende {\"cmd\":\"get_info\"} und prüfe \"led\":\"on\" und \"firmware\":\"1.19\". Ist der Node online, siehst du alle 5 s einen kurzen grünen Blitz.",
+          "Trenne am Test-Router kurz den Internet-Uplink und lass das WLAN an: die LED leuchtet dauerhaft gelb (vorher kann sie rot blinken). Schalte dann kurz den Access Point aus: die LED blinkt orange; nach dem Wiederverbinden kommen die grünen Blitze zurück.",
+          "Sende {\"cmd\":\"set_led\",\"led\":\"dim\"}, dann {\"cmd\":\"set_led\",\"led\":\"off\"} und prüfe jeweils get_info: die LED wird dunkler, dann aus. Sende {\"cmd\":\"set_led\",\"led\":\"bad\"}: die Antwort enthält invalid_led und die Einstellung bleibt off. Stelle danach deine Helligkeit wieder ein.",
+          "Melde das Ergebnis: Funktioniert, wenn alle Farben stimmten, Funktioniert nicht mit dem Schritt, dem Verhalten der LED und deinem Board-Modell. Füge keine vollständige get_info-Ausgabe, WLAN-Daten oder Tokens ein."
+        ],
+        "pt": [
+          "Você precisa de um node ESP32-S3 próprio com LED RGB WS2812 embutido no GPIO48 (placa tipo ESP32-S3 DevKit, imagem esp32s3 ou esp32s3-n16r8, sem LoRa) e de um computador com terminal serial USB a 115200 baud. Confirme que nada mais está ligado ao GPIO48.",
+          "Leve o node de 1.18 para 1.19 com o cenário fw-119-ota (OTA 1.19, volta para 1.18, 1.19 de novo). Enquanto o node roda 1.19 e baixa a volta para 1.18, o LED pulsa em roxo. Em 1.18 o LED fica apagado e get_info não tem o campo \"led\".",
+          "Depois do ciclo, em 1.19: envie {\"cmd\":\"get_info\"} e confira \"led\":\"on\" e \"firmware\":\"1.19\". Com o node online aparece um flash verde curto a cada 5 s.",
+          "No roteador de teste, corte por um momento a saída para a internet mantendo o Wi-Fi: o LED fica amarelo fixo (antes pode piscar em vermelho). Depois desligue o ponto de acesso por um momento: o LED pisca em laranja; ao reconectar os flashes verdes voltam.",
+          "Envie {\"cmd\":\"set_led\",\"led\":\"dim\"}, depois {\"cmd\":\"set_led\",\"led\":\"off\"} e confira get_info após cada um: o LED fica mais fraco e depois apaga. Envie {\"cmd\":\"set_led\",\"led\":\"bad\"}: a resposta contém invalid_led e o ajuste continua off. Restaure o brilho preferido.",
+          "Informe o resultado: Funciona se todas as cores bateram, Não funciona com o passo, o que o LED fez e o modelo da placa. Não cole a saída completa do get_info, dados de Wi-Fi nem tokens."
+        ]
+      },
+      "expected": {
+        "en": "On 1.19 the LED pulses purple during OTA, flashes green every 5 s online, shows yellow without the server and orange without Wi-Fi; set_led on/dim/off works and survives in get_info.",
+        "pl": "Na 1.19 dioda pulsuje na fioletowo podczas OTA, błyska na zielono co 5 s online, świeci na żółto bez serwera i miga na pomarańczowo bez Wi-Fi; set_led on/dim/off działa i widać je w get_info.",
+        "de": "Auf 1.19 pulsiert die LED während OTA lila, blitzt online alle 5 s grün, leuchtet ohne Server gelb und blinkt ohne WLAN orange; set_led on/dim/off funktioniert und erscheint in get_info.",
+        "pt": "Em 1.19 o LED pulsa em roxo durante a OTA, pisca em verde a cada 5 s online, fica amarelo sem o servidor e laranja sem Wi-Fi; set_led on/dim/off funciona e aparece no get_info."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.19",
+        "device_online": true
+      }
+    },
+    {
       "id": "hub-020-confirm",
       "component": "hub",
       "min_version": "hub-0.2.0-beta1",
