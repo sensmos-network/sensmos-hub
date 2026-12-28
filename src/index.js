@@ -36,14 +36,15 @@ const cfg = {
 // `diag`: paczka diagnostyczna z katalogu danych (działa też obok uruchomionego hubu).
 if (process.argv[2] === 'diag') {
     const arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : null; };
-    const { build, upload } = require('./diag');
+    const { build, upload, requestFlush } = require('./diag');
     const identity = require('./identity').load(cfg.data);
     const { Pairing } = require('./tunnel');
-    const pkg = build({ dir: cfg.data, identity, firmware: FIRMWARE, cfg, pairingCount: new Pairing(cfg.data).count(), scenario: arg('scenario') });
-    if (!process.argv.includes('--upload')) { process.stdout.write(JSON.stringify(pkg, null, 2) + '\n'); process.exit(0); }
-    upload({ be: cfg.be, identity, pkg, result: arg('result'), note: arg('note') })
-        .then(r => { console.log(`sent to ${cfg.be}: package #${r.id} (${JSON.stringify(pkg).length} B)`); process.exit(0); })
-        .catch(e => { console.error('upload failed:', e.message); process.exit(1); });
+    requestFlush(cfg.data).then(() => {
+        const pkg = build({ dir: cfg.data, identity, firmware: FIRMWARE, cfg, pairingCount: new Pairing(cfg.data).count(), scenario: arg('scenario') });
+        if (!process.argv.includes('--upload')) { process.stdout.write(JSON.stringify(pkg, null, 2) + '\n'); process.exit(0); }
+        return upload({ be: cfg.be, identity, pkg, result: arg('result'), note: arg('note') })
+            .then(r => { console.log(`sent to ${cfg.be}: package #${r.id} (${JSON.stringify(pkg).length} B)`); process.exit(0); });
+    }).catch(e => { console.error('upload failed:', e.message); process.exit(1); });
     return;
 }
 

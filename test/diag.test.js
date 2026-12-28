@@ -7,7 +7,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const identity = require('../src/identity');
-const { Events, writeState, build, upload } = require('../src/diag');
+const { Events, writeState, build, upload, requestFlush } = require('../src/diag');
 
 const SPKI = Buffer.from('3056301006072a8648ce3d020106052b8104000a034200', 'hex');
 
@@ -63,4 +63,31 @@ test('upload: POST /v1/diag z podpisem noda, który BE może sprawdzić kluczem 
         const key = crypto.createPublicKey({ key: Buffer.concat([SPKI, id.pub]), format: 'der', type: 'spki' });
         assert.ok(crypto.createVerify('SHA256').update(`sensmos:diag:${id.id}:${got.ts}`).verify(key, Buffer.from(got.device_sig, 'hex')));
     } finally { srv.close(); }
+});
+
+test('requestFlush: diag z osobnego procesu dostaje zdarzenie sprzed chwili (bez czekania 30 s)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-diag-'));
+    const { spawn } = require('child_process');
+    const src = path.join(__dirname, '..', 'src', 'diag.js');
+    const child = spawn(process.execPath, ['-e', `
+        const d = require(${JSON.stringify(src)});
+        const ev = new d.Events(${JSON.stringify(dir)});
+        d.writeState(${JSON.stringify(dir)}, {});
+        ev.push('sensors to network'); ev.flush();
+        ev.push('zdarzenie po zapisie');
+        process.stdout.write('ok\\n'); setInterval(() => {}, 1000);`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    try {
+        await new Promise(r => child.stdout.once('data', r));
+        const read = () => JSON.parse(fs.readFileSync(path.join(dir, 'events.json'), 'utf8')).map(e => e.m);
+        assert.ok(!read().includes('zdarzenie po zapisie'));
+        assert.strictEqual(await requestFlush(dir), true);
+        assert.ok(read().includes('zdarzenie po zapisie'));
+    } finally { child.kill(); }
+});
+
+test('requestFlush: bez działającego hubu nie blokuje diag', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-diag-'));
+    assert.strictEqual(await requestFlush(dir), false);
+    fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ pid: 999999 }));
+    assert.strictEqual(await requestFlush(dir, { kill: () => { throw new Error('ESRCH'); } }), false);
 });

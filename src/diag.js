@@ -9,6 +9,7 @@ const path = require('path');
 const EVENTS_FILE = 'events.json';
 const STATE_FILE = 'state.json';
 const MAX_EVENTS = 500;
+const FLUSH_MS = 5_000;
 
 // Bufor zdarzeń (ostatnie linie logu) zapisywany na dysk, żeby `diag` z osobnego procesu
 // (np. `docker compose exec`) widział to, co działo się w działającym hubie.
@@ -18,8 +19,11 @@ class Events {
         this.buf = [];
         this.dirty = false;
         try { this.buf = JSON.parse(fs.readFileSync(this.file, 'utf8')).slice(-MAX_EVENTS); } catch {}
-        this.t = setInterval(() => this.flush(), 30_000);
+        this.t = setInterval(() => this.flush(), FLUSH_MS);
         this.t.unref?.();
+        // `diag` z osobnego procesu prosi o zapis sygnałem, żeby paczka miała zdarzenia z ostatnich sekund.
+        this.onSig = () => this.flush();
+        try { process.on('SIGUSR2', this.onSig); } catch {}
     }
     push(line) {
         this.buf.push({ t: new Date().toISOString(), m: String(line).slice(0, 500) });
@@ -30,7 +34,7 @@ class Events {
         if (!this.dirty) return;
         try { fs.writeFileSync(this.file, JSON.stringify(this.buf) + '\n'); this.dirty = false; } catch {}
     }
-    stop() { clearInterval(this.t); this.flush(); }
+    stop() { clearInterval(this.t); try { process.off('SIGUSR2', this.onSig); } catch {} this.flush(); }
 }
 
 function writeState(dir, extra) {
@@ -62,6 +66,22 @@ function build({ dir, identity, firmware, cfg, pairingCount, scenario = null, ex
     };
 }
 
+// Przed `diag`: poproś działający hub (pid ze state.json) o zapis zdarzeń i poczekaj na plik.
+async function requestFlush(dir, { waitMs = 1500, kill = process.kill } = {}) {
+    let pid = null;
+    try { pid = JSON.parse(fs.readFileSync(path.join(dir, STATE_FILE), 'utf8')).pid; } catch {}
+    if (!pid || pid === process.pid) return false;
+    const file = path.join(dir, EVENTS_FILE);
+    const mtime = () => { try { return fs.statSync(file).mtimeMs; } catch { return 0; } };
+    const before = mtime();
+    try { kill(pid, 'SIGUSR2'); } catch { return false; }
+    for (let t = 0; t < waitMs; t += 100) {
+        await new Promise(r => setTimeout(r, 100));
+        if (mtime() !== before) return true;
+    }
+    return false; // nic nowego do zapisu albo hub w innym kontenerze: paczka i tak idzie
+}
+
 function isAlive(pid) { try { process.kill(pid, 0); return true; } catch { return false; } }
 
 async function upload({ be, identity, pkg, result = null, note = null }) {
@@ -76,4 +96,4 @@ async function upload({ be, identity, pkg, result = null, note = null }) {
     return j;
 }
 
-module.exports = { Events, writeState, build, upload, EVENTS_FILE, STATE_FILE };
+module.exports = { Events, writeState, build, upload, requestFlush, EVENTS_FILE, STATE_FILE };
