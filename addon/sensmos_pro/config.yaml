@@ -1,5 +1,5 @@
 name: Sensmos Pro
-version: "0.3.0-beta4"
+version: "0.3.0-beta5"
 slug: sensmos_pro
 description: "Remote care of this Home Assistant by your installer: alerts when Home Assistant, an integration, Modbus or the internet goes down, charts, logs and signed remote actions. No wallet, no crypto."
 url: https://github.com/sensmos-network/sensmos-hub
