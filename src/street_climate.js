@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 const ha = require('./ha');
 
 const HOUR = 3600, COLLECT = 600;
+const EXPIRES_AFTER = 2 * HOUR + COLLECT + 300; // zapas na ping po zamknięciu kolejnej godziny
 const PREFIX = 'sensor.sensmos_street_';
 const METRICS = {
     temp_out: { name: 'Temperature', cls: 'temperature', unit: '°C', min: -60, max: 65, step: 0.5 },
@@ -105,7 +106,8 @@ class StreetClimate {
 
     save(input, sensors) {
         const choice = selection(input);
-        if (!this.ready || !choice || keys.some(k => choice[k] && choice[k] !== this.choice[k] &&
+        if (!choice || (!this.ready && ids.some(id => choice[id] && !this.choice[id]))) return false;
+        if (keys.some(k => choice[k] && choice[k] !== this.choice[k] &&
             !sensors.some(s => s.entity_id === choice[k] && reading(k, s) != null))) return false;
         const tmp = this.file + '.tmp';
         fs.writeFileSync(tmp, JSON.stringify({ scope: this.scope(), choice }) + '\n', { mode: 0o600 });
@@ -130,11 +132,11 @@ class StreetClimate {
             if (sensors && this.writeError) this.publish();
             return;
         }
-        if (this.published != null && now >= this.published + 2 * HOUR + COLLECT) {
+        if (this.published != null && now >= this.published + EXPIRES_AFTER) {
             this.values = {};
             this.published = null;
             this.publish();
-        }
+        } else if (sensors && this.writeError) this.publish();
         if (!this.ready) return;
         const readings = Object.fromEntries(ids.map(id => [id, get(id)]));
         if (this.samples?.hour !== hour) {
@@ -210,7 +212,7 @@ class StreetClimate {
         if (cold.alerted || now - cold.start < 900) return;
         cold.alerted = true;
         const nearby = this.values.temp_out?.value;
-        const also = nearby < 1 && now < this.published + 2 * HOUR + COLLECT;
+        const also = nearby < 1 && now < this.published + EXPIRES_AFTER;
         this.notification = ha.notify(this.cfg, { notification_id: 'sensmos_street_frost',
             title: 'Sensmos · Frost risk',
             message: `Your thermometer has been below 1 °C for 15 minutes. Now ${temp.toFixed(1)} °C.` +

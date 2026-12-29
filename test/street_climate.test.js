@@ -37,9 +37,9 @@ function setup(t, ready = true) {
     return { dir, c, requests, at: seconds => { now = hour + seconds; } };
 }
 
-test('domyślnie brak ruchu, strony i ustawień bez uzgodnienia, żadnego odczytu listy HA', async t => {
+test('przy wyłączonej funkcji brak strony, ustawień i odczytu HA, bez uzgodnienia brak udostępniania', async t => {
     const { c, requests } = setup(t, false);
-    const server = lan.start({ port: 0, pin: '123456', climate: c, sensors: () => assert.fail(), log() {} });
+    const server = lan.start({ port: 0, pin: '123456', sensors: () => assert.fail(), log() {} });
     await new Promise(resolve => server.once('listening', resolve));
     t.after(() => server.close());
     const base = 'http://127.0.0.1:' + server.address().port;
@@ -57,7 +57,7 @@ test('domyślnie brak ruchu, strony i ustawień bez uzgodnienia, żadnego odczyt
 });
 
 test('LAN: dostęp z PIN-em, niezależna zgoda, zapis, wyłącznie pasujące sensory, wycofanie', async t => {
-    const { c, dir } = setup(t);
+    const { c, dir, at } = setup(t);
     const server = lan.start({ port: 0, pin: '123456', climate: c, sensors: () => ({ sensors: list }), log() {} });
     await new Promise(resolve => server.once('listening', resolve));
     t.after(() => server.close());
@@ -77,6 +77,17 @@ test('LAN: dostęp z PIN-em, niezależna zgoda, zapis, wyłącznie pasujące sen
     const newOwner = new StreetClimate({ dir, cfg, scope: () => ['other owner'] });
     assert.ok(Object.values(newOwner.choice).every(x => !x), 'nowy właściciel nie dziedziczy zgody');
     assert.deepEqual(new ha.Shared(dir).list(), []);
+    for (const seconds of [0, 300, 600, 3600]) { at(seconds); c.poll(list); }
+    assert.ok(c.packet()?.values);
+    c.connect(false);
+    assert.equal((await fetch(url)).status, 200);
+    assert.equal((await fetch(url + '/settings')).status, 403);
+    assert.equal((await get()).choice.temp_out, choice.temp_out);
+    assert.equal((await post({ frost: choice.temp_out })).status, 200);
+    assert.equal(new StreetClimate({ dir, cfg }).choice.frost, choice.temp_out);
+    assert.equal((await post(choice)).status, 400);
+    c.connect(true);
+    assert.equal(c.packet(), undefined);
     assert.equal((await post({})).status, 200);
     assert.ok(Object.values((await get()).choice).every(x => !x));
     assert.deepEqual(fs.readdirSync(dir), ['street-climate.json']);
@@ -153,7 +164,19 @@ test('HA REST: tylko dozwolone atrybuty, próg i Z10, brak danych oraz wygaśni�
     assert.ok(!JSON.stringify(requests).includes('private'));
     c.connect(false);
     at(7800); c.poll(list);
+    at(8099); c.poll(list);
+    assert.equal(c.status(list).values.temp_out.value, 0);
+    const fail = t.mock.method(ha, 'post', async () => { throw Error('HA offline'); });
+    at(8100); c.poll(list);
     await c.writes;
+    assert.equal(c.status(list).hour, null);
+    assert.ok(c.status(list).write_error);
+    fail.mock.restore();
+    requests.length = 0;
+    at(8160); c.poll(list);
+    await c.writes;
+    assert.equal(requests.length, 3);
+    assert.equal(c.status(list).write_error, false);
     assert.ok(requests.slice(-3).every(x => x.state === 'unavailable' && !('sources' in x.attributes)));
 });
 
@@ -209,7 +232,7 @@ test('przymrozek uzupełnia tylko świeża mediana z okolicy, nigdy sama nie wyw
     c.poll(list);
     await c.writes;
     assert.ok(requests.every(x => x.path.startsWith('/api/states/')));
-    for (let i = 1; i <= 16; i++) { at(4200 + 60 * i); c.poll([temperature(0.9)]); }
+    for (let i = 0; i <= 15; i++) { at(6960 + 60 * i); c.poll([temperature(0.9)]); }
     await c.notification;
     assert.match(requests.find(x => x.message).message, /nearby/);
 });

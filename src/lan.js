@@ -58,12 +58,12 @@ function start({ port, pin, identity, pairing, firmware, owner, onOwner, sensors
                 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'" });
             return res.end(require('fs').readFileSync(require('path').join(__dirname, 'backup.html')));
         }
-        if (climate?.ready && url === '/street-climate' && req.method === 'GET') {
+        if (climate && url === '/street-climate' && req.method === 'GET') {
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
                 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'" });
             return res.end(require('fs').readFileSync(require('path').join(__dirname, 'street_climate.html')));
         }
-        if (climate?.ready && url === '/street-climate/settings' && ['GET', 'POST'].includes(req.method)) {
+        if (climate && url === '/street-climate/settings' && ['GET', 'POST'].includes(req.method)) {
             res.setHeader('Cache-Control', 'no-store');
             if (!checkPin(req, res)) return;
             const list = sensors?.()?.sensors || [];
