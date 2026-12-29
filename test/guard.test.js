@@ -22,7 +22,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test('passive only: ARP, DHCP leases and mDNS source, no discovery sends, probes or names', async t => {
     const data = dir(t), notifications = [], files = { '/proc/net/arp': arp };
-    t.mock.method(os, 'networkInterfaces', () => ({ eth0: [{ address: '192.168.1.1' }] }));
+    t.mock.method(os, 'networkInterfaces', () => ({ eth0: [{ address: '192.168.1.1', cidr: '192.168.1.1/25' }] }));
     const listener = new EventEmitter();
     let closed = false;
     Object.assign(listener, { bind: (port, cb) => { assert.equal(port, 5353); cb(); }, close: () => { closed = true; },
@@ -45,6 +45,8 @@ test('passive only: ARP, DHCP leases and mDNS source, no discovery sends, probes
     send('192.168.1.1');
     send('192.168.1.5', 'query');
     send('8.8.8.8');
+    send('192.168.1.150');
+    send('10.0.0.1');
     g.poll();
     await tick();
     assert.equal(g.report().devices, 3);
@@ -170,7 +172,11 @@ test('UDP and TCP listeners use only the configured DNS upstream and stop togeth
         cb();
     };
     udp.bind = server.listen = listening;
-    udp.send = (reply, port, address) => sent.push({ reply, port, address });
+    udp.send = (reply, port, address, cb) => {
+        sent.push({ reply, port, address, cb });
+        if (cb) cb(Error('ENOBUFS'));
+        else udp.emit('error', Error('ENOBUFS'));
+    };
     udp.close = () => { udp.closed = true; };
     server.close = () => { server.closed = true; };
     const net = require('node:net');
@@ -203,9 +209,31 @@ test('UDP and TCP listeners use only the configured DNS upstream and stop togeth
     await tick();
     assert.deepEqual(requests, Array(2).fill({ host: options.guardDnsUpstream, port: 53, family: 4 }));
     assert.equal(sent.length, 1);
+    assert.equal(typeof sent[0].cb, 'function');
+    assert.equal(service.status, 'on');
     assert.equal(sent[0].address, peer.address);
     assert.equal(packet.decode(sent[0].reply).id, 45);
     assert.equal(client.reply.id, 45);
     service.stop();
     assert.ok(udp.closed && server.closed);
+});
+
+test('inventory capacity alerts once even during the first poll, without disclosing addresses', async t => {
+    t.mock.method(os, 'networkInterfaces', () => ({ eth: [{ address: '10.0.0.1', cidr: '10.0.0.1/16' }] }));
+    const notices = [], logs = [];
+    const g = new Guard({ data: dir(t) }, {}, msg => logs.push(msg),
+        { readFile: () => '', notify: async (_, msg) => notices.push(msg) });
+    const data = packet.encode({ type: 'response' });
+    for (let i = 0; i < 1030; i++) g.observe(data, { address: '10.0.' + (1 + Math.floor(i / 240)) + '.' + (i % 240 + 1), port: 5353 });
+    g.poll();
+    await tick();
+    const report = g.report();
+    assert.equal(report.devices, 1024);
+    assert.ok(report.alert);
+    assert.match(notices[0].message, /inventory full/i);
+    assert.equal(logs.length, 1);
+    g.ack(report.alert);
+    g.poll();
+    assert.equal(g.report().alert, undefined);
+    assert.equal(notices.length, 1);
 });

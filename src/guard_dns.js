@@ -102,7 +102,7 @@ function start(options, log) {
         } catch {} finally { pending--; }
     }
     udp.on('message', (message, peer) => {
-        if (cfg.clients.has(peer.address)) handle(message, peer.address, false, reply => udp.send(reply, peer.port, peer.address));
+        if (cfg.clients.has(peer.address)) handle(message, peer.address, false, reply => udp.send(reply, peer.port, peer.address, () => {}));
     });
     const tcp = net.createServer(socket => {
         socket.on('error', () => socket.destroy());

@@ -52,7 +52,13 @@ class Guard {
         this.notify = notify;
         this.file = path.join(cfg.data, 'guard.json');
         this.mdns = new Set();
-        this.local = Object.values(os.networkInterfaces()).flat().filter(i => privateIp(i.address)).map(i => i.address);
+        const interfaces = Object.values(os.networkInterfaces()).flat().filter(i => !i.internal && privateIp(i.address));
+        this.local = interfaces.map(i => i.address);
+        this.subnets = new BlockList();
+        for (const nic of interfaces) {
+            const prefix = Number(nic.cidr?.split('/')[1]);
+            if (Number.isInteger(prefix) && prefix > 0 && prefix <= 32) this.subnets.addSubnet(nic.address, prefix);
+        }
         this.state = { devices: [], initialized: false };
         try {
             const saved = JSON.parse(read(this.file));
@@ -71,7 +77,7 @@ class Guard {
     // Only the source address of a multicast response is used. No service names or TXT records.
     observe(packet, peer) {
         if (peer.port === 5353 && packet.length >= 12 && (packet[2] & 0x80) &&
-            privateIp(peer.address) && !this.local.includes(peer.address) && this.mdns.size < MAX)
+            privateIp(peer.address) && this.subnets.check(peer.address) && !this.local.includes(peer.address) && this.mdns.size < MAX)
             this.mdns.add(peer.address);
     }
 
@@ -106,15 +112,19 @@ class Guard {
         for (const ip of this.mdns) record({ ip }, 'mdns');
         this.mdns.clear();
         state.initialized = true;
-        if (fresh.length) {
+        const full = devices.length >= MAX;
+        const justFull = full && !state.full;
+        state.full = full;
+        if (fresh.length || justFull) {
             state.alert = randomBytes(16).toString('hex');
-            if (this.ha) state.notice = fresh.slice(0, 10).map(d => [d.ip, d.mac].filter(Boolean).join(' · ')).join('\n\n');
+            if (justFull) this.log('Guard: LAN inventory full');
+            if (this.ha) state.notice = full ? 'LAN inventory full. New devices cannot be added.' : fresh.slice(0, 10).map(d => [d.ip, d.mac].filter(Boolean).join(' · ')).join('\n\n');
         }
-        if (fresh.length || devices.length !== previousCount || !this.savedAt || now - this.savedAt >= 900_000) this.save();
+        if (fresh.length || justFull || devices.length !== previousCount || !this.savedAt || now - this.savedAt >= 900_000) this.save();
         if (this.ha && state.notice && !this.notifying) {
             const notice = state.notice;
             this.notifying = true;
-            this.notify(this.ha, { notification_id: 'sensmos_guard', title: 'Sensmos Hub · New LAN device', message: notice })
+            this.notify(this.ha, { notification_id: 'sensmos_guard', title: full ? 'Sensmos Hub · Inventory full' : 'Sensmos Hub · New LAN device', message: notice })
                 .then(() => { if (state.notice === notice) { delete state.notice; this.save(); } })
                 .catch(() => this.log('Guard: Home Assistant notification failed'))
                 .finally(() => { this.notifying = false; });
