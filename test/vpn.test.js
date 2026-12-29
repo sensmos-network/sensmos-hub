@@ -199,7 +199,7 @@ test('UDP session IDs isolate local sockets and expire on idle or last relay rev
     t.mock.method(dgram, 'createSocket', () => {
         const sock = Object.assign(new EventEmitter(), {
             bind(port,addr){assert.deepEqual([port,addr],[0,'127.0.0.1']);},
-            send(data,port,addr){assert.deepEqual([data.length,port,addr],[148,51820,'127.0.0.1']);},
+            send(data,port,addr){assert.deepEqual([port,addr],[51820,'127.0.0.1']);},
             close(){this.closed=true;}
         });
         sockets.push(sock);
@@ -220,10 +220,42 @@ test('UDP session IDs isolate local sockets and expire on idle or last relay rev
     sockets[1].emit('message',reply,{address:'127.0.0.1',port:51820});
     assert.equal(frames[0][1].readUInt32BE(),0xffffffff);
     assert.deepEqual(frames[0][1].subarray(4),reply);
+    const confirm = Buffer.alloc(36);
+    confirm.writeUInt32BE(0xffffffff);
+    confirm.writeUInt32LE(4,4);
+    assert.ok(!sockets[1].established);
+    vpn.fromRelay(confirm);
+    assert.ok(sockets[1].established);
+    const expires = sockets[1].expires;
     for(let i=0;i<6;i++) { t.mock.timers.tick(2000); apply(); }
+    sockets[1].emit('message',confirm.subarray(4),{address:'127.0.0.1',port:51820});
+    assert.equal(sockets[1].expires, expires);
     assert.ok(sockets[0].closed);
     assert.equal(vpn.sockets.size,1);
     vpn.revoke(peer.id);
     assert.ok(sockets[1].closed);
     assert.equal(vpn.sockets.size,0);
+});
+
+test('revoking one relay peer drops UDP immediately, also on a missed push', async t => {
+    const { vpn, apply } = await fake(t);
+    const other = { ...peer, id: 8, slot: 3, public_key: crypto.randomBytes(32).toString('base64') };
+    vpn.recover = () => owner;
+    t.mock.method(dgram, 'createSocket', () => Object.assign(new EventEmitter(), {
+        bind(){}, send(){}, close(){ this.closed = true; },
+    }));
+    const frame = Buffer.alloc(152);
+    frame.writeUInt32BE(0x80000007);
+    frame.writeUInt32LE(1, 4);
+    for (const push of [true, false]) {
+        apply([peer, other]);
+        vpn.fromRelay(frame);
+        const sock = vpn.sockets.get(0x80000007);
+        if (push) vpn.revoke(peer.id);
+        else { t.mock.timers.tick(2000); apply([other]); }
+        assert.ok(sock.closed);
+        assert.equal(vpn.sockets.size, 0);
+        assert.ok(vpn.peers.has(other.id));
+        t.mock.timers.tick(2000);
+    }
 });

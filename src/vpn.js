@@ -107,14 +107,17 @@ class Vpn {
 
     replace(next) {
         if (next.size || this.peers.size) this.driver.update(this.peers, next);
-        for (const id of this.peers.keys()) {
+        let resetUdp = false;
+        for (const [id, peer] of this.peers) {
             if (next.has(id)) continue;
+            if (peer.relay_hash !== '-') resetUdp = true;
             this.activity.delete(id);
             this.closeSocket(id);
         }
         this.peers = next;
         this.hasRelay = [...next.values()].some(p => p.relay_hash !== '-');
-        if (!this.hasRelay) for (const id of this.sockets.keys()) this.closeSocket(id);
+        // Przed odpowiedzią WG nie znamy jeszcze peera sesji UDP.
+        if (resetUdp) for (const id of this.sockets.keys()) if (id >= UDP) this.closeSocket(id);
     }
 
     stats() {
@@ -153,15 +156,23 @@ class Vpn {
                 if (src.address !== '127.0.0.1' || src.port !== this.hub.cfg.vpnPort || this.sockets.get(id) !== sock ||
                     this.now() >= this.until || data.length < 32 || data.length > 1500 || this.hub.ws.bufferedAmount > 65536) return;
                 if (udp && this.now() >= sock.expires) return this.closeSocket(id);
-                if (udp && data.readUInt32LE() === 2) sock.established = true;
-                if (udp && sock.established) sock.expires = this.now() + 180000;
+                if (udp && !sock.established) {
+                    const type = data.readUInt32LE();
+                    if (type === 2 && data.length === 92) sock.receiver = data.readUInt32LE(4);
+                    else if (type !== 3 || data.length !== 64) return;
+                }
                 const header = Buffer.alloc(4);
                 header.writeUInt32BE(id);
                 this.hub.sendTun(0, Buffer.concat([header, data]));
             });
             sock.bind(0, '127.0.0.1');
         }
-        if (udp) sock.expires = this.now() + (sock.established ? 180000 : 10000);
+        if (udp) {
+            if (!sock.established && frame.readUInt32LE(4) === 4 && frame.readUInt32LE(8) === sock.receiver)
+                sock.established = true;
+            if (!sock.established && (frame.readUInt32LE(4) !== 1 || frame.length !== 152)) return;
+            sock.expires = this.now() + (sock.established ? 180000 : 10000);
+        }
         sock.send(frame.subarray(4), this.hub.cfg.vpnPort, '127.0.0.1');
     }
 
