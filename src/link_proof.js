@@ -1,7 +1,7 @@
 'use strict';
 
 // Osobny bufor działa też podczas ponawiania połączenia WS. Wyłącznie cele stałe.
-const { execFile } = require('node:child_process');
+const childProcess = require('node:child_process');
 const { Resolver } = require('node:dns').promises;
 const { parsePing } = require('./measure');
 
@@ -9,11 +9,12 @@ function echo() {
     const win = process.platform === 'win32';
     const args = win ? ['-n', '1', '-w', '2000'] : ['-n', '-c', '1', '-W', '2'];
     return new Promise(resolve => {
-        execFile('ping', [...args, '1.1.1.1'], { timeout: 5000 }, (error, stdout) => {
+        childProcess.execFile('ping', [...args, '1.1.1.1'], { timeout: 5000 }, (error, stdout) => {
             const ping = parsePing(stdout, 1, win);
-            // Brak programu, uprawnień lub nieobsługiwany format to brak próbki.
-            if (ping?.loss === 100) return resolve(null);
-            if (error || !ping?.ok) return resolve(undefined);
+            if (error?.code === 'ENOENT' || error?.killed) return resolve(undefined);
+            // Brak trasy może zakończyć ping bez statystyk.
+            if (error || ping?.loss === 100) return resolve(null);
+            if (!ping?.ok) return resolve(undefined);
             resolve(ping.rtt);
         });
     });
@@ -55,7 +56,7 @@ class LinkProof {
 
     start() {
         this.tick();
-        this.timer = setInterval(() => this.tick(), 60000);
+        this.timer = setInterval(() => this.tick(), 10000);
         this.timer.unref();
         return this;
     }

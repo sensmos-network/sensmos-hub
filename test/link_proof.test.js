@@ -4,6 +4,33 @@ const assert = require('node:assert/strict');
 const { Hub } = require('../src/hub');
 const { LinkProof, summarize } = require('../src/link_proof');
 
+test('ping bez trasy liczy stratę i zachowuje DNS, ENOENT i killed pomijają próbkę', async t => {
+    let minute = 0;
+    const errors = [{ code: 'ENOENT' }, { killed: true }, { code: 2 }, { code: 1 }, null];
+    t.mock.method(require('node:child_process'), 'execFile', (bin, args, opts, done) => {
+        assert.equal(bin, 'ping');
+        done(errors[minute], minute === 3 ? '100% packet loss' : '', 'Network is unreachable');
+    });
+    t.mock.method(require('node:dns').promises.Resolver.prototype, 'resolve4', async () => ['192.0.2.1']);
+    const series = new LinkProof(undefined, () => minute * 60000);
+    for (; minute <= 5; minute++) await series.tick();
+    const [window] = series.batch();
+    assert.deepEqual([window.sent, window.received, window.dns_ok], [2, 0, 2]);
+});
+
+test('timer co 10 s z dryfem pobiera dokładnie jedną próbkę na minutę UTC', async t => {
+    let now = 59999, tick, step;
+    t.mock.method(global, 'setInterval', (fn, ms) => {
+        tick = fn; step = ms;
+        return { unref() {} };
+    });
+    const series = new LinkProof(async () => [null, 1], () => now).start();
+    assert.equal(step, 10000);
+    await Promise.resolve();
+    while (now < 300000) { now += step + 1; await tick(); }
+    assert.equal(series.batch()[0].sent, 5);
+});
+
 test('link proof: jitter is population deviation, DNS and ICMP have separate denominators', () => {
     assert.deepEqual(summarize(300, [[10, 5], [null, 15], [20, null], [null, null], [null, null]]), {
         slot: 300, sent: 5, received: 2, rtt_ms: 15, jitter_ms: 5, dns_ok: 2, dns_ms: 10,
