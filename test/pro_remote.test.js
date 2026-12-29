@@ -209,7 +209,7 @@ for (const mode of ['revoke', 'expiry', 'lost confirmation']) {
     test(mode + ' tears down open LAN HTTP and WS within 10 seconds', { timeout: 9500 }, async t => {
         const { send, allow, httpFrame, wsFrame, requests, sockets, tunnel } = await setup(t);
         const start = Date.now();
-        allow(mode === 'expiry' ? { expires: start + 300 } : {});
+        allow(mode === 'expiry' ? { expires: start + 300, ttl: 300 } : {});
         send(httpFrame); send(wsFrame);
         await tick();
         assert.equal(tunnel.streams.size, 2);
@@ -221,3 +221,26 @@ for (const mode of ['revoke', 'expiry', 'lost confirmation']) {
         assert.equal(tunnel.streams.size, 0);
     });
 }
+
+test('the first check starts the lease after a slow WS open, regardless of wall clock skew', () => {
+    let time = 0;
+    const access = new Access(cmd, args, () => time);
+    time = 12000;
+    const reply = { ...lease(access.check().nonce), expires: 1 };
+    assert.ok(access.renew(reply));
+    time += 6000;
+    assert.ok(access.expired());
+    assert.ok(!access.renew(lease(access.check().nonce)));
+});
+
+test('failed DNS lookup can be retried, successful result is pinned', async t => {
+    const { send, allow, frames, httpFrame, requests } = await setup(t);
+    dns.promises.lookup.mock.mockImplementationOnce(async () => { throw Error('EAI_AGAIN'); });
+    allow();
+    send(httpFrame);
+    await tick();
+    assert.equal(frames.at(-1).err, 'refused');
+    send(httpFrame);
+    await tick();
+    assert.equal(requests[0].options.hostname, '10.1.2.3');
+});

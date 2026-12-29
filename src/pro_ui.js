@@ -159,7 +159,10 @@ class UiTunnel {
         const pending = {};
         this.streams.set(id, pending);
         try {
-            access.endpoint ??= resolveTarget(m.target);
+            access.endpoint ??= resolveTarget(m.target).catch(err => {
+                access.endpoint = null;
+                throw err;
+            });
             const endpoint = await access.endpoint;
             if (this.streams.get(id) !== pending) return;
             this.streams.delete(id);

@@ -71,18 +71,18 @@ class Access {
         this.cmd = cmd;
         this.args = args;
         this.now = now;
-        this.deadline = now() + LEASE_MS;
-        this.expires = Infinity;
+        this.deadline = null;
         this.allowed = false;
     }
 
     check() {
         this.nonce = crypto.randomBytes(16).toString('hex');
         this.sent = this.now();
+        this.deadline ??= this.sent + LEASE_MS;
         return { t: 'check', nonce: this.nonce };
     }
 
-    expired() { return this.now() >= this.deadline || Date.now() >= this.expires; }
+    expired() { return this.deadline === null || this.now() >= this.deadline; }
 
     renew(m) {
         if (!this.nonce || m.nonce !== this.nonce || this.expired() || m.cmd !== this.cmd ||
@@ -92,7 +92,6 @@ class Access {
             (m.expires !== null && !Number.isSafeInteger(m.expires))) return false;
         this.nonce = null;
         this.deadline = this.sent + m.ttl;
-        this.expires = Math.min(this.expires, m.expires ?? Infinity);
         this.allowed = !this.expired();
         return this.allowed;
     }
