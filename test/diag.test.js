@@ -65,7 +65,9 @@ test('upload: POST /v1/diag z podpisem noda, który BE może sprawdzić kluczem 
     } finally { srv.close(); }
 });
 
-test('requestFlush: diag z osobnego procesu dostaje zdarzenie sprzed chwili (bez czekania 30 s)', async () => {
+// SIGUSR2 jest tylko na Linuksie/macOS; hub dziala w kontenerze Linux, na Windows (testy na PC) pomijamy.
+test('requestFlush: diag z osobnego procesu dostaje zdarzenie sprzed chwili (bez czekania 30 s)',
+    { skip: process.platform === 'win32' && 'SIGUSR2 nie istnieje na Windows' }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-diag-'));
     const { spawn } = require('child_process');
     const src = path.join(__dirname, '..', 'src', 'diag.js');
