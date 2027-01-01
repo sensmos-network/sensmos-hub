@@ -1438,6 +1438,242 @@
       }
     },
     {
+      "id": "fw-120-ota",
+      "component": "fw",
+      "min_version": "1.20",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-03-31T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.20 (external DS18B20/BME280 sensors, new device key after id8_taken, beta): OTA there and back",
+        "pl": "Firmware 1.20 (czujniki zewnętrzne DS18B20/BME280, nowy klucz urządzenia po id8_taken, beta): OTA tam i z powrotem",
+        "de": "Firmware 1.20 (externe Sensoren DS18B20/BME280, neuer Geräteschlüssel nach id8_taken, Beta): OTA hin und zurück",
+        "pt": "Firmware 1.20 (sensores externos DS18B20/BME280, nova chave do dispositivo após id8_taken, beta): OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.20. The node updates and reports 1.20; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.20 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online, który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.20. Nod aktualizuje się i zgłasza 1.20; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.20.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online, der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.20 ein. Der Node aktualisiert und meldet 1.20; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.20.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.20. O node atualiza e reporta 1.20; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.20 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.20, then the previous version, then 1.20 again, each time staying online.",
+        "pl": "Nod zgłasza 1.20, potem poprzednią wersję, potem znów 1.20, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.20, dann die vorherige Version, dann wieder 1.20 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.20, depois a versão anterior, depois 1.20 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.20",
+        "device_online": true,
+        "ota_version": "1.20",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-120-lora-ota",
+      "component": "fw",
+      "min_version": "1.20-lora2",
+      "hardware": {
+        "esp32": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-03-31T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.20 on a LoRa node: OTA there and back",
+        "pl": "Firmware 1.20 na nodzie z LoRa: OTA tam i z powrotem",
+        "de": "Firmware 1.20 auf einem LoRa-Node: OTA hin und zurück",
+        "pt": "Firmware 1.20 em um node LoRa: OTA ida e volta"
+      },
+      "steps": {
+        "en": [
+          "Pick one online ESP32 node with an SX1262 LoRa radio (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; SX1276 boards do not take this image) that is not critical for you. Start this scenario and choose it.",
+          "The server queues 1.20-lora2. The node updates and reports 1.20-lora2; after 10 minutes online the server orders the way back to the previous version, and after another 10 minutes 1.20-lora2 again.",
+          "The whole loop takes about 40 minutes. You do nothing; the server passes the scenario itself when the node completes the loop.",
+          "If the node reverts on its own or stops reporting, the scenario fails and the version is blocked for everyone: that is the point of this test (a new version must still accept updates)."
+        ],
+        "pl": [
+          "Wybierz jeden nod ESP32 online z radiem LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; płytki z SX1276 tego obrazu nie biorą), który nie jest dla Ciebie krytyczny. Rozpocznij ten scenariusz i wskaż go.",
+          "Serwer zakolejkuje 1.20-lora2. Nod aktualizuje się i zgłasza 1.20-lora2; po 10 minutach online serwer każe wrócić na poprzednią wersję, a po kolejnych 10 minutach znów na 1.20-lora2.",
+          "Całe kółko trwa ok. 40 minut. Nic nie robisz; serwer sam zalicza scenariusz, gdy nod przejdzie pełne kółko.",
+          "Jeśli nod sam się cofnie albo przestanie się meldować, scenariusz jest niezaliczony, a wersja blokowana dla wszystkich: o to w tym teście chodzi (nowa wersja musi dalej przyjmować aktualizacje)."
+        ],
+        "de": [
+          "Wähle einen ESP32-Node online mit SX1262-LoRa-Funk (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; Boards mit SX1276 nehmen dieses Image nicht), der für dich nicht kritisch ist. Starte dieses Szenario und wähle ihn.",
+          "Der Server reiht 1.20-lora2 ein. Der Node aktualisiert und meldet 1.20-lora2; nach 10 Minuten online befiehlt der Server den Weg zurück zur vorherigen Version und nach weiteren 10 Minuten wieder 1.20-lora2.",
+          "Die ganze Schleife dauert etwa 40 Minuten. Du tust nichts; der Server besteht das Szenario selbst, wenn der Node die Schleife vollendet.",
+          "Kehrt der Node von selbst zurück oder meldet er sich nicht mehr, scheitert das Szenario und die Version wird für alle gesperrt: genau darum geht es (eine neue Version muss weiterhin Updates annehmen)."
+        ],
+        "pt": [
+          "Escolha um node ESP32 online com rádio LoRa SX1262 (XIAO S3 + Wio-SX1262, Heltec V3, LilyGO T3-S3, T-Beam S3 Core, RAK3312; placas com SX1276 não recebem esta imagem) que não seja crítico para você. Inicie este cenário e escolha-o.",
+          "O servidor enfileira 1.20-lora2. O node atualiza e reporta 1.20-lora2; após 10 minutos online o servidor ordena a volta para a versão anterior e, após mais 10 minutos, 1.20-lora2 de novo.",
+          "O ciclo todo leva cerca de 40 minutos. Você não faz nada; o servidor aprova o cenário sozinho quando o node completa o ciclo.",
+          "Se o node voltar sozinho ou parar de reportar, o cenário falha e a versão é bloqueada para todos: é essa a razão do teste (uma versão nova precisa continuar aceitando atualizações)."
+        ]
+      },
+      "expected": {
+        "en": "The node reports 1.20-lora2, then the previous version, then 1.20-lora2 again, each time staying online.",
+        "pl": "Nod zgłasza 1.20-lora2, potem poprzednią wersję, potem znów 1.20-lora2, za każdym razem zostając online.",
+        "de": "Der Node meldet 1.20-lora2, dann die vorherige Version, dann wieder 1.20-lora2 und bleibt jedes Mal online.",
+        "pt": "O node reporta 1.20-lora2, depois a versão anterior, depois 1.20-lora2 de novo, ficando online a cada vez."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.20-lora",
+        "device_online": true,
+        "lora": true,
+        "ota_version": "1.20-lora2",
+        "ota_roundtrip": true
+      }
+    },
+    {
+      "id": "fw-120-czujniki",
+      "component": "fw",
+      "min_version": "1.20",
+      "hardware": {
+        "esp32": true
+      },
+      "points": 10,
+      "limit_testers": 10,
+      "ends_at": "2027-03-31T23:59:59Z",
+      "title": {
+        "en": "Firmware 1.20 beta: external DS18B20 and BME280 sensors (below zero, both I2C addresses, restart, unplugging)",
+        "pl": "Firmware 1.20 beta: czujniki zewnętrzne DS18B20 i BME280 (mróz, oba adresy I2C, restart, odpięcie)",
+        "de": "Firmware 1.20 Beta: externe Sensoren DS18B20 und BME280 (Minusgrade, beide I2C-Adressen, Neustart, Abziehen)",
+        "pt": "Firmware 1.20 beta: sensores externos DS18B20 e BME280 (abaixo de zero, ambos os endereços I2C, reinício, desconexão)"
+      },
+      "steps": {
+        "en": [
+          "You need your own node on 1.20 with a classic ESP32 or ESP32-S3 (not ESP32-C3: sensors are disabled there), a powered DS18B20 probe with a 4.7 kΩ pull-up from DQ to 3.3 V and/or a BME280 module, and a USB serial terminal at 115200 baud. JSON numbers are decimal: 0x76 = 118, 0x77 = 119.",
+          "DS18B20: send {\"cmd\":\"sensor_cfg\",\"type\":\"ds18b20\",\"pin\":4} (pin 4 works on ESP32 and ESP32-S3). Within 2 minutes the node shows Outdoor Temp. (pub.temp_out) on its page in /my. Put the probe into ice with salt or a freezer: the value must go below 0 °C with a minus sign, not jump to a huge number.",
+          "BME280 at 0x76: send {\"cmd\":\"sensor_cfg\",\"type\":\"bme280\",\"sda\":21,\"scl\":22,\"addr\":118} on ESP32 (on ESP32-S3 e.g. \"sda\":8,\"scl\":9). Temperature, humidity and pressure appear. Then switch the module to 0x77 (SDO to 3.3 V) and send the same command with \"addr\":119: the readings come back. A wrong address makes the readings disappear instead of showing old values.",
+          "Restart the node by cutting power for 10 s. Without sending anything, the readings come back within 2 minutes (the setting survives a restart).",
+          "Unplug the sensor while the node runs: within about 2 minutes the readings disappear, no frozen values stay. Plug it back: they return in the next minute.",
+          "Send {\"cmd\":\"sensor_cfg\",\"type\":\"off\"}: the sensor readings disappear. Report the result: Works if every step matched, Not working with the step, the sensor type, pins and board. Do not paste Wi-Fi data or tokens."
+        ],
+        "pl": [
+          "Potrzebujesz własnego noda na 1.20 z klasycznym ESP32 albo ESP32-S3 (nie ESP32-C3: tam czujniki są wyłączone), zasilanej sondy DS18B20 z rezystorem 4,7 kΩ od DQ do 3,3 V i/lub modułu BME280 oraz terminala USB 115200 bodów. Liczby w JSON są dziesiętne: 0x76 = 118, 0x77 = 119.",
+          "DS18B20: wyślij {\"cmd\":\"sensor_cfg\",\"type\":\"ds18b20\",\"pin\":4} (pin 4 działa na ESP32 i ESP32-S3). W ciągu 2 minut nod pokazuje Temp. zewnętrzną (pub.temp_out) na swojej stronie w /my. Włóż sondę do lodu z solą albo zamrażarki: wartość musi zejść poniżej 0 °C ze znakiem minus, a nie skoczyć do ogromnej liczby.",
+          "BME280 pod 0x76: wyślij {\"cmd\":\"sensor_cfg\",\"type\":\"bme280\",\"sda\":21,\"scl\":22,\"addr\":118} na ESP32 (na ESP32-S3 np. \"sda\":8,\"scl\":9). Pojawia się temperatura, wilgotność i ciśnienie. Potem przełącz moduł na 0x77 (SDO do 3,3 V) i wyślij tę samą komendę z \"addr\":119: odczyty wracają. Zły adres sprawia, że odczyty znikają, zamiast pokazywać stare wartości.",
+          "Zrestartuj noda, odcinając zasilanie na 10 s. Bez wysyłania czegokolwiek odczyty wracają w ciągu 2 minut (nastawa przetrwała restart).",
+          "Odepnij czujnik w trakcie pracy noda: w ciągu ok. 2 minut odczyty znikają, nie zostają zamrożone wartości. Podepnij go z powrotem: wracają w kolejnej minucie.",
+          "Wyślij {\"cmd\":\"sensor_cfg\",\"type\":\"off\"}: odczyty czujnika znikają. Zgłoś wynik: Działa, jeśli każdy krok się zgadzał, Nie działa z krokiem, typem czujnika, pinami i płytką. Nie wklejaj danych Wi-Fi ani tokenów."
+        ],
+        "de": [
+          "Du brauchst einen eigenen Node auf 1.20 mit klassischem ESP32 oder ESP32-S3 (nicht ESP32-C3: dort sind Sensoren deaktiviert), eine versorgte DS18B20-Sonde mit 4,7-kΩ-Pull-up von DQ auf 3,3 V und/oder ein BME280-Modul sowie ein USB-Seriell-Terminal bei 115200 Baud. Zahlen in JSON sind dezimal: 0x76 = 118, 0x77 = 119.",
+          "DS18B20: sende {\"cmd\":\"sensor_cfg\",\"type\":\"ds18b20\",\"pin\":4} (Pin 4 geht auf ESP32 und ESP32-S3). Innerhalb von 2 Minuten zeigt der Node Außentemp. (pub.temp_out) auf seiner Seite in /my. Lege die Sonde in Eis mit Salz oder ins Gefrierfach: der Wert muss mit Minuszeichen unter 0 °C fallen und darf nicht auf eine riesige Zahl springen.",
+          "BME280 an 0x76: sende auf ESP32 {\"cmd\":\"sensor_cfg\",\"type\":\"bme280\",\"sda\":21,\"scl\":22,\"addr\":118} (auf ESP32-S3 z. B. \"sda\":8,\"scl\":9). Temperatur, Feuchte und Luftdruck erscheinen. Stelle das Modul dann auf 0x77 um (SDO an 3,3 V) und sende denselben Befehl mit \"addr\":119: die Werte kommen zurück. Eine falsche Adresse lässt die Werte verschwinden, statt alte Werte zu zeigen.",
+          "Starte den Node neu, indem du ihn 10 s vom Strom trennst. Ohne etwas zu senden, kommen die Werte innerhalb von 2 Minuten zurück (die Einstellung übersteht den Neustart).",
+          "Zieh den Sensor im laufenden Betrieb ab: innerhalb von etwa 2 Minuten verschwinden die Werte, es bleiben keine eingefrorenen Werte stehen. Steck ihn wieder an: sie kommen in der nächsten Minute zurück.",
+          "Sende {\"cmd\":\"sensor_cfg\",\"type\":\"off\"}: die Sensorwerte verschwinden. Melde das Ergebnis: Funktioniert, wenn jeder Schritt stimmte, Funktioniert nicht mit dem Schritt, Sensortyp, Pins und Board. Füge keine WLAN-Daten oder Tokens ein."
+        ],
+        "pt": [
+          "Você precisa do seu próprio node em 1.20 com ESP32 clássico ou ESP32-S3 (não ESP32-C3: lá os sensores estão desativados), uma sonda DS18B20 alimentada com pull-up de 4,7 kΩ de DQ para 3,3 V e/ou um módulo BME280, e um terminal serial USB a 115200 baud. Números em JSON são decimais: 0x76 = 118, 0x77 = 119.",
+          "DS18B20: envie {\"cmd\":\"sensor_cfg\",\"type\":\"ds18b20\",\"pin\":4} (o pino 4 funciona no ESP32 e no ESP32-S3). Em até 2 minutos o node mostra Temp. externa (pub.temp_out) na página dele em /my. Coloque a sonda em gelo com sal ou no congelador: o valor deve ficar abaixo de 0 °C com sinal de menos, sem saltar para um número enorme.",
+          "BME280 em 0x76: envie {\"cmd\":\"sensor_cfg\",\"type\":\"bme280\",\"sda\":21,\"scl\":22,\"addr\":118} no ESP32 (no ESP32-S3, por exemplo \"sda\":8,\"scl\":9). Aparecem temperatura, umidade e pressão. Depois mude o módulo para 0x77 (SDO em 3,3 V) e envie o mesmo comando com \"addr\":119: as leituras voltam. Um endereço errado faz as leituras sumirem em vez de mostrar valores antigos.",
+          "Reinicie o node cortando a energia por 10 s. Sem enviar nada, as leituras voltam em até 2 minutos (a configuração sobrevive ao reinício).",
+          "Desconecte o sensor com o node funcionando: em cerca de 2 minutos as leituras somem, sem valores congelados. Conecte de novo: elas voltam no minuto seguinte.",
+          "Envie {\"cmd\":\"sensor_cfg\",\"type\":\"off\"}: as leituras do sensor somem. Informe o resultado: Funciona se todos os passos conferiram, Não funciona com o passo, o tipo de sensor, os pinos e a placa. Não cole dados de Wi-Fi nem tokens."
+        ]
+      },
+      "expected": {
+        "en": "Readings appear within 2 minutes, go below 0 °C correctly, work at 0x76 and 0x77, survive a restart and disappear when the sensor is unplugged or turned off.",
+        "pl": "Odczyty pojawiają się w ciągu 2 minut, poprawnie schodzą poniżej 0 °C, działają pod 0x76 i 0x77, przetrwają restart i znikają po odpięciu albo wyłączeniu czujnika.",
+        "de": "Die Werte erscheinen innerhalb von 2 Minuten, gehen korrekt unter 0 °C, funktionieren an 0x76 und 0x77, überstehen einen Neustart und verschwinden, wenn der Sensor abgezogen oder ausgeschaltet wird.",
+        "pt": "As leituras aparecem em até 2 minutos, ficam corretamente abaixo de 0 °C, funcionam em 0x76 e 0x77, sobrevivem ao reinício e somem quando o sensor é desconectado ou desligado."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.20",
+        "device_online": true
+      }
+    },
+    {
+      "id": "fw-120-lora-czujniki",
+      "component": "fw",
+      "min_version": "1.20-lora2",
+      "hardware": {
+        "esp32": true,
+        "lora": true
+      },
+      "points": 10,
+      "limit_testers": 5,
+      "ends_at": "2027-03-31T23:59:59Z",
+      "active": false,
+      "title": {
+        "en": "Firmware 1.20-lora2 beta: Sensmos LoRa sensor readings forwarded by the node to the server",
+        "pl": "Firmware 1.20-lora2 beta: odczyty czujników Sensmos LoRa przekazywane przez noda na serwer",
+        "de": "Firmware 1.20-lora2 Beta: Messwerte von Sensmos-LoRa-Sensoren, vom Node an den Server weitergeleitet",
+        "pt": "Firmware 1.20-lora2 beta: leituras de sensores Sensmos LoRa repassadas pelo node ao servidor"
+      },
+      "steps": {
+        "en": [
+          "You need your own registered node on 1.20-lora2 with an SX1262 radio, a Sensmos LoRa sensor (ESPHome sensmos_lora, e.g. the 14-v3 build) and a USB serial terminal at 115200 baud. Set the sensor's lora_hub to the node's id8 (the first 8 characters of its device ID) and use the same LoRa phrase on the sensor and on the node (/node/lora_rx).",
+          "Send {\"cmd\":\"lora_sensor_cfg\",\"on\":true}. The answer is ok; rx_key_required means the phrase is not set on the node, rx_key_conflict means the node already has a different phrase. Within a few minutes the sensor readings appear in your account.",
+          "Cut the node's power for 10 s and plug it back. Without sending anything, readings keep arriving (the consent is kept in memory that survives power loss).",
+          "Leave the node and sensor running for at least 1 hour. The node stays online all the time and its uptime keeps growing (no restarts). Readings from one sensor arrive at most once a minute.",
+          "Send {\"cmd\":\"lora_sensor_cfg\",\"on\":false}: new readings stop arriving. Report the result: Works if every step matched, Not working with the step, the sensor build and the node board. Do not paste the LoRa phrase, keys, Wi-Fi data or tokens."
+        ],
+        "pl": [
+          "Potrzebujesz własnego zarejestrowanego noda na 1.20-lora2 z radiem SX1262, czujnika Sensmos LoRa (ESPHome sensmos_lora, np. wersja 14-v3) i terminala USB 115200 bodów. Ustaw w czujniku lora_hub na id8 noda (pierwsze 8 znaków jego ID) i tę samą frazę LoRa w czujniku i w nodzie (/node/lora_rx).",
+          "Wyślij {\"cmd\":\"lora_sensor_cfg\",\"on\":true}. Odpowiedź to ok; rx_key_required znaczy, że w nodzie nie ma frazy, rx_key_conflict, że nod ma już inną frazę. W ciągu kilku minut odczyty czujnika pojawiają się na Twoim koncie.",
+          "Odetnij nodowi zasilanie na 10 s i podłącz z powrotem. Bez wysyłania czegokolwiek odczyty dalej przychodzą (zgoda jest w pamięci, która przetrwa zanik prądu).",
+          "Zostaw noda i czujnik włączone na co najmniej godzinę. Nod cały czas jest online, a jego czas pracy rośnie (bez restartów). Odczyty z jednego czujnika przychodzą najwyżej raz na minutę.",
+          "Wyślij {\"cmd\":\"lora_sensor_cfg\",\"on\":false}: nowe odczyty przestają przychodzić. Zgłoś wynik: Działa, jeśli każdy krok się zgadzał, Nie działa z krokiem, wersją czujnika i płytką noda. Nie wklejaj frazy LoRa, kluczy, danych Wi-Fi ani tokenów."
+        ],
+        "de": [
+          "Du brauchst einen eigenen registrierten Node auf 1.20-lora2 mit SX1262-Funk, einen Sensmos-LoRa-Sensor (ESPHome sensmos_lora, z. B. der Build 14-v3) und ein USB-Seriell-Terminal bei 115200 Baud. Setze im Sensor lora_hub auf die id8 des Nodes (die ersten 8 Zeichen seiner Geräte-ID) und verwende dieselbe LoRa-Phrase im Sensor und im Node (/node/lora_rx).",
+          "Sende {\"cmd\":\"lora_sensor_cfg\",\"on\":true}. Die Antwort ist ok; rx_key_required heißt, dass im Node keine Phrase gesetzt ist, rx_key_conflict, dass der Node schon eine andere Phrase hat. Innerhalb weniger Minuten erscheinen die Sensorwerte in deinem Konto.",
+          "Trenne den Node 10 s vom Strom und schließe ihn wieder an. Ohne etwas zu senden, kommen weiter Werte an (die Zustimmung liegt in einem Speicher, der Stromausfälle übersteht).",
+          "Lass Node und Sensor mindestens 1 Stunde laufen. Der Node bleibt die ganze Zeit online und seine Laufzeit wächst weiter (keine Neustarts). Werte eines Sensors kommen höchstens einmal pro Minute an.",
+          "Sende {\"cmd\":\"lora_sensor_cfg\",\"on\":false}: neue Werte kommen nicht mehr an. Melde das Ergebnis: Funktioniert, wenn jeder Schritt stimmte, Funktioniert nicht mit dem Schritt, dem Sensor-Build und dem Node-Board. Füge keine LoRa-Phrase, Schlüssel, WLAN-Daten oder Tokens ein."
+        ],
+        "pt": [
+          "Você precisa do seu próprio node registrado em 1.20-lora2 com rádio SX1262, um sensor Sensmos LoRa (ESPHome sensmos_lora, por exemplo a versão 14-v3) e um terminal serial USB a 115200 baud. Defina no sensor lora_hub como o id8 do node (os 8 primeiros caracteres do ID dele) e use a mesma frase LoRa no sensor e no node (/node/lora_rx).",
+          "Envie {\"cmd\":\"lora_sensor_cfg\",\"on\":true}. A resposta é ok; rx_key_required significa que o node não tem a frase, rx_key_conflict que o node já tem outra frase. Em poucos minutos as leituras do sensor aparecem na sua conta.",
+          "Corte a energia do node por 10 s e ligue de novo. Sem enviar nada, as leituras continuam chegando (o consentimento fica numa memória que sobrevive à falta de energia).",
+          "Deixe o node e o sensor funcionando por pelo menos 1 hora. O node fica online o tempo todo e o tempo de funcionamento continua subindo (sem reinícios). Leituras de um sensor chegam no máximo uma vez por minuto.",
+          "Envie {\"cmd\":\"lora_sensor_cfg\",\"on\":false}: novas leituras param de chegar. Informe o resultado: Funciona se todos os passos conferiram, Não funciona com o passo, a versão do sensor e a placa do node. Não cole a frase LoRa, chaves, dados de Wi-Fi nem tokens."
+        ]
+      },
+      "expected": {
+        "en": "Sensor readings reach the account after consent, keep arriving after a power cut, the node stays online for an hour without restarts, and readings stop after consent is withdrawn.",
+        "pl": "Odczyty czujnika trafiają na konto po udzieleniu zgody, przychodzą dalej po zaniku prądu, nod przez godzinę jest online bez restartów, a po cofnięciu zgody odczyty przestają przychodzić.",
+        "de": "Die Sensorwerte erreichen nach der Zustimmung das Konto, kommen nach einem Stromausfall weiter an, der Node bleibt eine Stunde ohne Neustart online und nach dem Widerruf der Zustimmung kommen keine Werte mehr.",
+        "pt": "As leituras do sensor chegam à conta após o consentimento, continuam chegando após falta de energia, o node fica online por uma hora sem reinícios e as leituras param após retirar o consentimento."
+      },
+      "auto_check": {
+        "component": "fw",
+        "version_prefix": "1.20-lora",
+        "device_online": true
+      }
+    },
+    {
       "id": "hub-020-confirm",
       "component": "hub",
       "min_version": "hub-0.2.0-beta1",
